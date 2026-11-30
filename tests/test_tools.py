@@ -37,36 +37,37 @@ class ResourceChecks(unittest.TestCase):
 
 
 class GameplayChecks(unittest.TestCase):
-    def test_emc_parser_reads_datamap_values(self):
+    def test_emc_parser_reads_canonical_values(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            path = root / "engine/data/projecte/data_maps/item/emc.json"
+            path = root / "src/emc.rs"
             path.parent.mkdir(parents=True)
-            path.write_text(json.dumps({
-                "values": {
-                    "minecraft:stone": 1,
-                    "minecraft:dirt": 1,
-                    "projecte:dark_matter": 16384,
-                    "#minecraft:logs": 32,
-                }
-            }))
+            path.write_text(
+                'const CANONICAL_VALUES: &[(&str, u64)] = &[\n'
+                '    ("minecraft:stone", 1),\n'
+                '    ("projecte:dark_matter", 16_384),\n'
+                '];\n'
+            )
             values, errors = parse_emc(root)
         self.assertEqual(errors, [])
         self.assertEqual(values, {
-            "minecraft:stone": 1, "minecraft:dirt": 1,
-            "projecte:dark_matter": 16384,
+            "minecraft:stone": 1, "projecte:dark_matter": 16384,
         })
 
-    def test_emc_parser_rejects_duplicate_ids(self):
+    def test_emc_parser_rejects_invalid_ids_and_non_positive_values(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            path = root / "engine/data/projecte/data_maps/item/emc.json"
+            path = root / "src/emc.rs"
             path.parent.mkdir(parents=True)
             path.write_text(
-                '{"values":{"minecraft:stone":1,"minecraft:stone":2}}'
+                'const CANONICAL_VALUES: &[(&str, u64)] = &[\n'
+                '    ("bad id", 1),\n'
+                '    ("minecraft:stone", 0),\n'
+                '];\n'
             )
             _, errors = parse_emc(root)
-        self.assertTrue(any("duplicate JSON key" in error for error in errors))
+        self.assertTrue(any("invalid EMC item id" in error for error in errors))
+        self.assertTrue(any("must be positive" in error for error in errors))
 
     def test_recipe_parser_checks_pattern_key_and_catalogue(self):
         source = """
@@ -88,29 +89,39 @@ class GameplayChecks(unittest.TestCase):
 
 
 class ManifestChecks(unittest.TestCase):
-    def test_manifest_and_workflow_pin_must_match(self):
+    def test_manifest_workflow_and_cargo_pin_must_match(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            (root / "engine").mkdir()
             (root / ".github/workflows").mkdir(parents=True)
-            revision = "a" * 40
-            (root / "horizon-mixin.toml").write_text(
-                '[mod]\nid="projecte"\nversion="0.1.0"\n'
-                '[compatibility]\nhorizon_revision="' + revision + '"\n'
-                '[api]\npath="engine"\n'
+            (root / ".horizon/sdk/api/crates/horizon-mod-api").mkdir(parents=True)
+            revision, mixins = "a" * 40, "c" * 40
+            (root / "horizon-mod.toml").write_text(
+                'id="projecte"\nversion="0.1.0"\napi="0.2"\n'
+                '[native]\ngame="26.3"\nhorizon="' + revision + '"\n'
+                'mixins="' + mixins + '"\n'
             )
-            (root / "Cargo.toml").write_text('[workspace]\nmembers=["engine"]\n')
-            (root / "engine/Cargo.toml").write_text(
+            compatible = {
+                "horizon_revision": revision,
+                "horizon_mixins_revision": mixins,
+                "mixin_schema": 6,
+            }
+            (root / "compatibility.json").write_text(json.dumps(compatible))
+            (root / "Cargo.toml").write_text(
                 '[package]\nname="mod-projecte"\nversion="0.1.0"\n'
-                '[dependencies]\nhorizon-client={path="../../horizon/crates/horizon-client"}\n'
+                '[dependencies]\nmod_api={package="horizon-mod-api",'
+                'path=".horizon/sdk/api/crates/horizon-mod-api"}\n'
             )
-            (root / ".github/workflows/rust.yml").write_text(
-                'repository: arismoko/horizon\nref: ' + revision + "\n"
+            workflow = root / ".github/workflows/rust.yml"
+            workflow.write_text(
+                'revision=$(python3 -c "horizon-mod.toml")\n'
+                'releases/download/sdk-' + revision + '/api-source.tar.xz\n'
             )
             self.assertEqual(validate_manifest(root), [])
-            workflow = root / ".github/workflows/rust.yml"
-            workflow.write_text(workflow.read_text().replace(revision, "b" * 40))
-            self.assertTrue(any("checkout ref must match" in error for error in validate_manifest(root)))
+            compatible["horizon_revision"] = "b" * 40
+            (root / "compatibility.json").write_text(json.dumps(compatible))
+            self.assertTrue(any(
+                "horizon_revision" in error for error in validate_manifest(root)
+            ))
 
 
 if __name__ == "__main__":

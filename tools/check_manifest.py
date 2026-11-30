@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Validate mod metadata, Cargo workspace wiring and the pinned Horizon revision."""
+"""Validate mod metadata, Cargo wiring and the pinned Horizon SDK reference."""
 import argparse
+import json
 import re
 import tomllib
 from pathlib import Path
@@ -9,79 +10,84 @@ REVISION = re.compile(r"^[0-9a-f]{40}$")
 MOD_ID = re.compile(r"^[a-z0-9_.-]+$")
 VERSION = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
 WORKFLOW = ".github/workflows/rust.yml"
+SDK_CRATE = ".horizon/sdk/api/crates/horizon-mod-api"
 
 
 def validate(root: Path) -> list[str]:
     errors: list[str] = []
 
-    def load(path: Path):
+    def load_toml(rel: str) -> dict:
         try:
-            return tomllib.loads(path.read_text(encoding="utf-8"))
+            return tomllib.loads((root / rel).read_text(encoding="utf-8"))
         except FileNotFoundError:
-            errors.append(f"{path.relative_to(root)}: file is missing")
+            errors.append(f"{rel}: file is missing")
         except (tomllib.TOMLDecodeError, UnicodeError) as exc:
-            errors.append(f"{path.relative_to(root)}: invalid TOML: {exc}")
+            errors.append(f"{rel}: invalid TOML: {exc}")
         return {}
 
-    mixin = load(root / "horizon-mixin.toml")
-    workspace = load(root / "Cargo.toml")
-    engine = load(root / "engine" / "Cargo.toml")
-    mod = mixin.get("mod", {})
-    mod_id, version = mod.get("id"), mod.get("version")
-    if not isinstance(mod_id, str) or not MOD_ID.fullmatch(mod_id):
-        errors.append("horizon-mixin.toml: [mod].id must be a lowercase resource namespace")
-    if not isinstance(version, str) or not VERSION.fullmatch(version):
-        errors.append("horizon-mixin.toml: [mod].version must be semantic major.minor.patch")
-
-    api_path = mixin.get("api", {}).get("path")
-    if not isinstance(api_path, str) or not api_path:
-        errors.append("horizon-mixin.toml: [api].path is required")
-    else:
-        resolved = (root / api_path).resolve()
-        if root.resolve() not in resolved.parents and resolved != root.resolve():
-            errors.append("horizon-mixin.toml: [api].path escapes the repository")
-        elif not (resolved / "Cargo.toml").is_file():
-            errors.append(f"horizon-mixin.toml: [api].path has no Cargo.toml: {api_path}")
-
-    revision = mixin.get("compatibility", {}).get("horizon_revision")
-    if not isinstance(revision, str) or not REVISION.fullmatch(revision):
-        errors.append("horizon-mixin.toml: [compatibility].horizon_revision must be a full commit SHA")
-
-    if "engine" not in workspace.get("workspace", {}).get("members", []):
-        errors.append("Cargo.toml: workspace.members must include engine")
-    package = engine.get("package", {})
-    if version and package.get("version") != version:
-        errors.append("engine/Cargo.toml: package.version must match the mod version")
-
-    dependencies = engine.get("dependencies", {})
-    dependency = next(
-        (
-            value for value in dependencies.values()
-            if isinstance(value, dict) and value.get("package") == "horizon-client"
-        ),
-        dependencies.get("horizon-client", {}),
-    )
-    dep_path = dependency.get("path") if isinstance(dependency, dict) else None
-    if not isinstance(dep_path, str) or not dep_path:
-        errors.append("engine/Cargo.toml: the horizon-client package must use a local path dependency")
-    elif dep_path.startswith("/"):
-        normalized = dep_path.replace("\\", "/")
-        if not normalized.endswith("/Horizon/crates/horizon-client"):
-            errors.append("engine/Cargo.toml: absolute Horizon path must point at the local Horizon checkout")
-    elif not dep_path.replace("\\", "/").endswith("../../horizon/crates/horizon-client"):
-        errors.append("engine/Cargo.toml: unexpected relative Horizon path")
-
-    workflow_path = root / WORKFLOW
+    mod = load_toml("horizon-mod.toml")
+    cargo = load_toml("Cargo.toml")
     try:
-        workflow = workflow_path.read_text(encoding="utf-8")
+        compat = json.loads((root / "compatibility.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        errors.append("compatibility.json: file is missing")
+        compat = {}
+    except (json.JSONDecodeError, UnicodeError) as exc:
+        errors.append(f"compatibility.json: invalid JSON: {exc}")
+        compat = {}
+    if not isinstance(compat, dict):
+        errors.append("compatibility.json: expected an object")
+        compat = {}
+
+    mod_id, version = mod.get("id"), mod.get("version")
+    native = mod.get("native", {})
+    horizon, mixins = native.get("horizon"), native.get("mixins")
+
+    if not isinstance(mod_id, str) or not MOD_ID.fullmatch(mod_id):
+        errors.append("horizon-mod.toml: id must be a lowercase resource namespace")
+    if not isinstance(version, str) or not VERSION.fullmatch(version):
+        errors.append("horizon-mod.toml: version must be semantic major.minor.patch")
+    if mod.get("api") != "0.2":
+        errors.append('horizon-mod.toml: api must be "0.2"')
+    if native.get("game") != "26.3":
+        errors.append("horizon-mod.toml: [native].game must be 26.3")
+    for key, value in (("horizon", horizon), ("mixins", mixins)):
+        if not isinstance(value, str) or not REVISION.fullmatch(value):
+            errors.append(f"horizon-mod.toml: [native].{key} must be a full commit SHA")
+
+    if compat.get("horizon_revision") != horizon:
+        errors.append("compatibility.json: horizon_revision must match [native].horizon")
+    if compat.get("horizon_mixins_revision") != mixins:
+        errors.append("compatibility.json: horizon_mixins_revision must match [native].mixins")
+    if compat.get("mixin_schema") != 6:
+        errors.append("compatibility.json: mixin_schema must be 6")
+
+    package = cargo.get("package", {})
+    if version and package.get("version") != version:
+        errors.append("Cargo.toml: package.version must match the mod version")
+    dependency = cargo.get("dependencies", {}).get("mod_api", {})
+    if not isinstance(dependency, dict) or dependency.get("package") != "horizon-mod-api":
+        errors.append("Cargo.toml: dependencies.mod_api must be package horizon-mod-api")
+        dependency = {}
+    dep_path = dependency.get("path")
+    if not isinstance(dep_path, str) or not dep_path:
+        errors.append("Cargo.toml: mod_api must use a local SDK path dependency")
+    else:
+        resolved = (root / dep_path).resolve()
+        if root.resolve() not in resolved.parents:
+            errors.append("Cargo.toml: mod_api path escapes the repository")
+        elif resolved != (root / SDK_CRATE).resolve():
+            errors.append(f"Cargo.toml: mod_api path must be {SDK_CRATE}")
+
+    try:
+        workflow = (root / WORKFLOW).read_text(encoding="utf-8")
     except FileNotFoundError:
         errors.append(f"{WORKFLOW}: file is missing")
     else:
-        if "repository: arismoko/horizon" not in workflow:
-            errors.append(f"{WORKFLOW}: must check out arismoko/horizon, which contains the pinned typed DataMap API")
-        refs = re.findall(r"(?m)^\s*ref:\s*([0-9a-f]{40})\s*$", workflow)
-        if revision and revision not in refs:
-            errors.append(f"{WORKFLOW}: checkout ref must match pinned Horizon revision {revision}")
+        if "api-source.tar.xz" not in workflow:
+            errors.append(f"{WORKFLOW}: must restore the SDK from api-source.tar.xz")
+        if "horizon-mod.toml" not in workflow:
+            errors.append(f"{WORKFLOW}: must derive the SDK revision from horizon-mod.toml")
     return errors
 
 
@@ -94,7 +100,7 @@ def main() -> int:
         print(f"FAIL: {error}")
     if errors:
         return 1
-    print("OK: mod metadata, Cargo workspace and Horizon pin agree")
+    print("OK: mod metadata, Cargo wiring and Horizon pin agree")
     return 0
 
 

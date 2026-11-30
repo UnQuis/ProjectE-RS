@@ -121,7 +121,9 @@ def validate(root: Path) -> list[str]:
             resource = "/".join(parts[offset + 2:])
             if not NAMESPACE.fullmatch(namespace):
                 errors.append(f"{relative}: invalid namespace {namespace!r}")
-            if not RESOURCE_PATH.fullmatch(resource.removesuffix(".json")):
+            # Top-level resource files (e.g. assets/<namespace>/sounds.json)
+            # have no category-relative path to validate.
+            if resource and not RESOURCE_PATH.fullmatch(resource.removesuffix(".json")):
                 errors.append(f"{relative}: resource path contains invalid characters")
             if not category or not re.fullmatch(r"[a-z0-9_.-]+", category):
                 errors.append(f"{relative}: invalid resource category {category!r}")
