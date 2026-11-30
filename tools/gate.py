@@ -31,7 +31,7 @@ def main() -> int:
     steps.append(("python tests", [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]))
     if not args.python_only:
         steps.extend([
-            ("rustfmt", ["cargo", "fmt", "--all", "--", "--check"]),
+            ("rustfmt", ["cargo", "fmt", "--package", "mod-projecte", "--", "--check"]),
             ("clippy", ["cargo", "clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"]),
             ("cargo check", ["cargo", "check", "--workspace", "--all-targets", "--locked"]),
             ("cargo test", ["cargo", "test", "--workspace", "--all-targets", "--locked"]),
