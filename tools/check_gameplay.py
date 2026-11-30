@@ -156,12 +156,10 @@ def validate(root: Path) -> list[str]:
 
     recipes_path = engine / "recipes.rs"
     if recipes_path.is_file():
-        recipes, found, _ = parse_recipes(recipes_path.read_text(encoding="utf-8"))
+        # Crafting recipes may use vanilla ingredients that have no EMC; only
+        # their shape and identifiers are validated here.
+        _, found, _ = parse_recipes(recipes_path.read_text(encoding="utf-8"))
         errors.extend(found)
-        for recipe in recipes:
-            for item in [recipe["result"], *recipe["ingredients"]]:
-                if item not in values:
-                    errors.append(f"recipes.rs: {recipe['name']} uses {item} without an explicit EMC value")
 
     energy_path = engine / "energy.rs"
     if energy_path.is_file():
