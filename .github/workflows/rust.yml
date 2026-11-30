@@ -26,59 +26,21 @@ jobs:
         with:
           path: projecte-rs
 
-      - name: Check out the pinned Horizon revision
-        uses: actions/checkout@v4
-        with:
-          repository: arismoko/horizon
-          ref: 1024f7b983d87a9616e1e51c709ba845f6017047
-          path: horizon
-
-      - name: Install native build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes \
-            clang \
-            cmake \
-            libasound2-dev \
-            libgl1-mesa-dev \
-            libudev-dev \
-            libwayland-dev \
-            libx11-dev \
-            libxcursor-dev \
-            libxinerama-dev \
-            libxkbcommon-dev \
-            libxrandr-dev \
-            libxi-dev \
-            pkg-config
-
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@1.95.0
-        with:
-          components: clippy, rustfmt
-
-
-      # engine/Cargo.toml intentionally points at the local Horizon checkout used
-      # by the Horizon launcher. In CI, use the sibling checkout at the exact
-      # revision pinned by horizon-mixin.toml. Do not commit this rewrite.
-      - name: Prepare the pinned Horizon dependency
+      # The generated SDK is gitignored. The Horizon source repo is gone, but
+      # its release assets remain the authoritative pinned SDK artifact.
+      - name: Restore the pinned Horizon mod SDK
         working-directory: projecte-rs
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
+          revision=$(python3 -c 'import tomllib; print(tomllib.load(open("horizon-mod.toml", "rb"))["native"]["horizon"])')
+          mkdir -p .horizon/sdk/api
+          curl -fsSL -o /tmp/api-source.tar.xz \
+            "https://github.com/arismoko/horizon/releases/download/sdk-${revision}/api-source.tar.xz"
+          tar -xJf /tmp/api-source.tar.xz -C .horizon/sdk/api
 
-          manifest = Path("engine/Cargo.toml")
-          content = manifest.read_text()
-          local_path = 'path = "/home/alexquasar/Проекты/MCModsFin/Horizon/crates/horizon-client"'
-          ci_path = 'path = "../../horizon/crates/horizon-client"'
-
-          if content.count(local_path) != 1:
-              raise SystemExit(
-                  "Expected exactly one pinned local horizon-client path in engine/Cargo.toml"
-              )
-
-          manifest.write_text(content.replace(local_path, ci_path))
-          PY
-          grep -F 'path = "../../horizon/crates/horizon-client"' engine/Cargo.toml
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.99.1
+        with:
+          components: clippy, rustfmt
 
       - name: Cache Cargo artifacts
         uses: Swatinem/rust-cache@v2

@@ -94,8 +94,8 @@ pub(crate) fn display_page(
     // (ProjectE's `updateClientTargets`).
     let lock_cap = lock
         .filter(|id| value(id) > 0)
-        .filter(|id| i64::try_from(value(id)).map_or(false, |emc| emc <= available_emc))
-        .map(|id| value(id));
+        .filter(|id| i64::try_from(value(id)).is_ok_and(|emc| emc <= available_emc))
+        .map(&value);
 
     for item in known {
         let emc = value(item);
@@ -183,7 +183,8 @@ pub(crate) fn plan_consume(
     let sell = crate::config::covalence()
         .sell_value(unit)
         .ok_or("§cThat stack is too valuable to count.")?;
-    let total = crate::emc::checked_cost(sell, count).ok_or("§cThat stack is too valuable to count.")?;
+    let total =
+        crate::emc::checked_cost(sell, count).ok_or("§cThat stack is too valuable to count.")?;
     Ok(ConsumePlan {
         item: item.to_owned(),
         credited_emc: total,
@@ -290,7 +291,9 @@ mod tests {
 
     #[test]
     fn the_two_sections_paginate_independently() {
-        let ids = ["a", "b", "c", "d", "e", "fuel:1", "fuel:2", "fuel:3", "fuel:4", "fuel:5"];
+        let ids = [
+            "a", "b", "c", "d", "e", "fuel:1", "fuel:2", "fuel:3", "fuel:4", "fuel:5",
+        ];
         let set = known(&ids);
         let all = |_id: &str| true;
         let first = display_page(&set, values, is_fuel, i64::MAX, None, all, 0);
@@ -338,7 +341,10 @@ mod tests {
         let plan = plan_consume("b", 3, values).unwrap();
         assert_eq!(plan.item, "b");
         assert_eq!(plan.credited_emc, 6);
-        assert_eq!(plan_consume("b", 0, values).unwrap_err(), "§cThere is nothing in the consume slot.");
+        assert_eq!(
+            plan_consume("b", 0, values).unwrap_err(),
+            "§cThere is nothing in the consume slot."
+        );
         assert!(plan_consume("z", 1, values).is_err());
         assert!(plan_consume("b", u32::MAX, |_| u64::MAX).is_err());
     }

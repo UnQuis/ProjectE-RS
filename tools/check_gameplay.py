@@ -43,29 +43,30 @@ def rust_string_constants(source: str) -> dict[str, str]:
 
 def parse_emc(root: Path) -> tuple[dict[str, int], list[str]]:
     errors = []
-    path = root / "engine" / "data" / "projecte" / "data_maps" / "item" / "emc.json"
+    path = root / "src" / "emc.rs"
     try:
-        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_json_object)
-    except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
-        return {}, [f"{path.relative_to(root)}: could not read EMC Data Map: {exc}"]
-    if not isinstance(data, dict):
-        return {}, [f"{path.relative_to(root)}: EMC Data Map root must be an object"]
-    raw_values = data.get("values")
-    if not isinstance(raw_values, dict):
-        return {}, [f"{path.relative_to(root)}: EMC Data Map values must be an object"]
+        source = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        return {}, [f"{path.relative_to(root)}: could not read EMC values: {exc}"]
+    match = re.search(
+        r"\bconst\s+CANONICAL_VALUES\s*:\s*&\[\(&str,\s*u64\)\]\s*=\s*&\[(.*?)\n\];",
+        source,
+        re.S,
+    )
+    if not match:
+        return {}, ["src/emc.rs: CANONICAL_VALUES table is missing"]
     values: dict[str, int] = {}
-    for entry, amount in raw_values.items():
-        item = entry[1:] if isinstance(entry, str) and entry.startswith("#") else entry
-        if not isinstance(item, str) or not RESOURCE_ID.fullmatch(item):
-            errors.append(f"{path.relative_to(root)}: invalid EMC item/tag id {entry!r}")
+    for item, amount in re.findall(r'\("([^"]+)",\s*([\d_]+)\)', match.group(1)):
+        if not RESOURCE_ID.fullmatch(item):
+            errors.append(f"src/emc.rs: invalid EMC item id {item!r}")
             continue
-        if type(amount) is not int or amount <= 0:
-            errors.append(f"{path.relative_to(root)}: EMC value for {entry} must be a positive integer")
+        value = int(amount.replace("_", ""))
+        if value <= 0:
+            errors.append(f"src/emc.rs: EMC value for {item} must be positive")
             continue
-        if not entry.startswith("#"):
-            values[entry] = amount
+        values[item] = value
     if not values:
-        errors.append(f"{path.relative_to(root)}: no direct EMC item values were parsed")
+        errors.append("src/emc.rs: no direct EMC item values were parsed")
     return values, errors
 
 
@@ -138,15 +139,15 @@ def parse_array(source: str, name: str, strings=False):
 
 def validate(root: Path) -> list[str]:
     errors = []
-    engine = root / "engine" / "src"
+    engine = root / "src"
     emc_path = engine / "emc.rs"
     if not emc_path.is_file():
-        return ["engine/src/emc.rs is missing"]
+        return ["src/emc.rs is missing"]
     emc_source = emc_path.read_text(encoding="utf-8")
     values, found = parse_emc(root)
     errors.extend(found)
-    if "impl DataMap for Emc" not in emc_source or "item.data(host, &MAP)" not in emc_source:
-        errors.append("emc.rs: runtime EMC must use the typed Horizon DataMap read")
+    if "impl DataMap for" not in emc_source or "data_map_value(" not in emc_source:
+        errors.append("emc.rs: runtime EMC must use the pinned SDK DataMap read")
     if "data_maps/projecte:item/emc" not in emc_source:
         errors.append("emc.rs: the built-in projecte:emc datapack resource is not emitted")
     checked = block_after(emc_source, "pub fn checked_cost")

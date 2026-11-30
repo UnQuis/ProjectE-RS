@@ -4,8 +4,8 @@
 //! the one `#[horizon_mod] impl Hooks`; per-object moments live in Parts.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
 
 use mod_api::*;
 
@@ -44,7 +44,6 @@ const FULL_CUBE: [f64; 6] = [0.0, 0.0, 0.0, 1.0, 1.0, 1.0];
 const PROJECTE_MENU_SLOTS: usize = ui::table::TABLE_SLOTS;
 const TABLE_BLOCK_ENTITY: &str = "projecte:transmutation_table";
 
-
 struct PendingNova {
     pos: [i32; 3],
     radius: f32,
@@ -62,7 +61,10 @@ impl Hooks for ProjectE {
     fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
         // The table and every machine share one Part type; the game dispatches
         // a Part only for the block entities it is attached to.
-        let table = r.block_entity_type("transmutation_table").blocks(&[TABLE]).build();
+        let table = r
+            .block_entity_type("transmutation_table")
+            .blocks(&[TABLE])
+            .build();
         r.block_entity_part(&table, ProjectEBlockEntity)
             .expect("table block entity part");
 
@@ -141,10 +143,13 @@ impl Hooks for ProjectE {
         for player in host.players().server_players() {
             let uuid = player.uuid();
             let Ok(mut data) = data::get(host, uuid) else {
-                eprintln!("[projecte] could not read player data for {uuid} while pruning knowledge");
+                eprintln!(
+                    "[projecte] could not read player data for {uuid} while pruning knowledge"
+                );
                 continue;
             };
-            let (retained, removed) = data::prune_known(&data.learned, |id| emc_value(host, id) > 0);
+            let (retained, removed) =
+                data::prune_known(&data.learned, |id| emc_value(host, id) > 0);
             if removed.is_empty() {
                 continue;
             }
@@ -154,9 +159,13 @@ impl Hooks for ProjectE {
                 eprintln!("[projecte] could not save pruned knowledge for {uuid}: {error:?}");
                 continue;
             }
-            say(host, uuid, Text::literal(format!(
-                "§7ProjectE: removed §e{count}§7 item(s) with no EMC value."
-            )));
+            say(
+                host,
+                uuid,
+                Text::literal(format!(
+                    "§7ProjectE: removed §e{count}§7 item(s) with no EMC value."
+                )),
+            );
         }
     }
 
@@ -183,7 +192,11 @@ impl Hooks for ProjectE {
         );
     }
 
-    fn key_mapping_pre(&self, host: &mut dyn ClientHost, event: &mut KeyMappingPreEvent<'_>) -> Flow {
+    fn key_mapping_pre(
+        &self,
+        host: &mut dyn ClientHost,
+        event: &mut KeyMappingPreEvent<'_>,
+    ) -> Flow {
         if input::on_mapping_press(host, event.mapping, event.pressed) {
             Flow::Cancel
         } else {
@@ -211,7 +224,12 @@ impl Hooks for ProjectE {
 
     fn blocks(&self, _context: &RegistrationContext, event: &mut BlocksEvent<'_>) {
         // The table is a flat four-pixel slab, matching the upstream model.
-        block_shaped(event, TABLE, "minecraft:crafting_table", [0.0, 0.0, 0.0, 1.0, 0.25, 1.0]);
+        block_shaped(
+            event,
+            TABLE,
+            "minecraft:crafting_table",
+            [0.0, 0.0, 0.0, 1.0, 0.25, 1.0],
+        );
         for id in machines::COLLECTORS
             .into_iter()
             .chain(machines::RELAYS)
@@ -228,7 +246,14 @@ impl Hooks for ProjectE {
             event,
             machines::ALCHEMICAL_CHEST,
             "minecraft:chest",
-            [1.0 / 16.0, 0.0, 1.0 / 16.0, 15.0 / 16.0, 15.0 / 16.0, 15.0 / 16.0],
+            [
+                1.0 / 16.0,
+                0.0,
+                1.0 / 16.0,
+                15.0 / 16.0,
+                15.0 / 16.0,
+                15.0 / 16.0,
+            ],
         );
         for (_, id) in alchemical::FUEL_BLOCKS {
             block_shaped(event, id, "minecraft:coal_block", FULL_CUBE);
@@ -249,7 +274,14 @@ impl Hooks for ProjectE {
             event,
             "projecte:dm_pedestal",
             "minecraft:furnace",
-            [3.0 / 16.0, 0.0, 3.0 / 16.0, 13.0 / 16.0, 10.0 / 16.0, 13.0 / 16.0],
+            [
+                3.0 / 16.0,
+                0.0,
+                3.0 / 16.0,
+                13.0 / 16.0,
+                10.0 / 16.0,
+                13.0 / 16.0,
+            ],
         );
         block_shaped(
             event,
@@ -263,7 +295,14 @@ impl Hooks for ProjectE {
             event,
             machines::INTERDICTION_TORCH,
             "minecraft:torch",
-            [7.0 / 16.0, 0.0, 7.0 / 16.0, 9.0 / 16.0, 10.0 / 16.0, 9.0 / 16.0],
+            [
+                7.0 / 16.0,
+                0.0,
+                7.0 / 16.0,
+                9.0 / 16.0,
+                10.0 / 16.0,
+                9.0 / 16.0,
+            ],
         );
         if let Some(declaration) = event.blocks.last_mut() {
             declaration.properties.light = Some(machines::INTERDICTION_LIGHT);
@@ -272,21 +311,67 @@ impl Hooks for ProjectE {
             event,
             machines::INTERDICTION_LANTERN,
             "minecraft:lantern",
-            [5.0 / 16.0, 0.0, 5.0 / 16.0, 11.0 / 16.0, 10.0 / 16.0, 11.0 / 16.0],
+            [
+                5.0 / 16.0,
+                0.0,
+                5.0 / 16.0,
+                11.0 / 16.0,
+                10.0 / 16.0,
+                11.0 / 16.0,
+            ],
         );
         if let Some(declaration) = event.blocks.last_mut() {
             declaration.properties.light = Some(machines::INTERDICTION_LIGHT);
         }
-        block_shaped(event, machines::NOVA_CATALYST, "minecraft:furnace", FULL_CUBE);
-        block_shaped(event, machines::NOVA_CATACLYSM, "minecraft:furnace", FULL_CUBE);
-        block_shaped(event, "projecte:transmutation_interface", "minecraft:furnace", FULL_CUBE);
-        block_shaped(event, "projecte:compact_sun", "minecraft:furnace", FULL_CUBE);
+        block_shaped(
+            event,
+            machines::NOVA_CATALYST,
+            "minecraft:furnace",
+            FULL_CUBE,
+        );
+        block_shaped(
+            event,
+            machines::NOVA_CATACLYSM,
+            "minecraft:furnace",
+            FULL_CUBE,
+        );
+        block_shaped(
+            event,
+            "projecte:transmutation_interface",
+            "minecraft:furnace",
+            FULL_CUBE,
+        );
+        block_shaped(
+            event,
+            "projecte:compact_sun",
+            "minecraft:furnace",
+            FULL_CUBE,
+        );
         const CHEST_BOX: [f64; 6] = [
-            1.0 / 16.0, 0.0, 1.0 / 16.0, 15.0 / 16.0, 15.0 / 16.0, 15.0 / 16.0,
+            1.0 / 16.0,
+            0.0,
+            1.0 / 16.0,
+            15.0 / 16.0,
+            15.0 / 16.0,
+            15.0 / 16.0,
         ];
         for color in [
-            "white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
-            "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black",
+            "white",
+            "orange",
+            "magenta",
+            "light_blue",
+            "yellow",
+            "lime",
+            "pink",
+            "gray",
+            "light_gray",
+            "cyan",
+            "purple",
+            "blue",
+            "brown",
+            "green",
+            "red",
+            "black",
         ] {
             block_shaped(
                 event,
@@ -305,8 +390,18 @@ impl Hooks for ProjectE {
         item(event, "projecte:dark_matter", "minecraft:coal", 64);
         item(event, "projecte:red_matter", "minecraft:redstone", 64);
         item(event, "projecte:low_covalence_dust", "minecraft:sugar", 64);
-        item(event, "projecte:medium_covalence_dust", "minecraft:redstone", 64);
-        item(event, "projecte:high_covalence_dust", "minecraft:glowstone_dust", 64);
+        item(
+            event,
+            "projecte:medium_covalence_dust",
+            "minecraft:redstone",
+            64,
+        );
+        item(
+            event,
+            "projecte:high_covalence_dust",
+            "minecraft:glowstone_dust",
+            64,
+        );
         item(event, data::TOME_ID, "minecraft:book", 1);
         item(event, "projecte:magenta_matter", "minecraft:redstone", 64);
         item(event, "projecte:repair_talisman", "minecraft:book", 1);
@@ -316,61 +411,116 @@ impl Hooks for ProjectE {
         // Matter tools and armour: vanilla templates until original models are
         // imported; their ProjectE item models already exist in assets/.
         for (id, template) in [
-            ("dm_axe", "iron_axe"), ("dm_boots", "iron_boots"),
-            ("dm_chestplate", "iron_chestplate"), ("dm_hammer", "iron_pickaxe"),
-            ("dm_helmet", "iron_helmet"), ("dm_hoe", "iron_hoe"),
-            ("dm_leggings", "iron_leggings"), ("dm_pick", "iron_pickaxe"),
-            ("dm_shears", "shears"), ("dm_shovel", "iron_shovel"),
-            ("dm_sword", "iron_sword"), ("rm_axe", "iron_axe"),
-            ("rm_boots", "iron_boots"), ("rm_chestplate", "iron_chestplate"),
-            ("rm_hammer", "iron_pickaxe"), ("rm_helmet", "iron_helmet"),
-            ("rm_pick", "iron_pickaxe"), ("rm_shears", "shears"),
-            ("rm_shovel", "iron_shovel"), ("rm_sword", "iron_sword"),
+            ("dm_axe", "iron_axe"),
+            ("dm_boots", "iron_boots"),
+            ("dm_chestplate", "iron_chestplate"),
+            ("dm_hammer", "iron_pickaxe"),
+            ("dm_helmet", "iron_helmet"),
+            ("dm_hoe", "iron_hoe"),
+            ("dm_leggings", "iron_leggings"),
+            ("dm_pick", "iron_pickaxe"),
+            ("dm_shears", "shears"),
+            ("dm_shovel", "iron_shovel"),
+            ("dm_sword", "iron_sword"),
+            ("rm_axe", "iron_axe"),
+            ("rm_boots", "iron_boots"),
+            ("rm_chestplate", "iron_chestplate"),
+            ("rm_hammer", "iron_pickaxe"),
+            ("rm_helmet", "iron_helmet"),
+            ("rm_pick", "iron_pickaxe"),
+            ("rm_shears", "shears"),
+            ("rm_shovel", "iron_shovel"),
+            ("rm_sword", "iron_sword"),
         ] {
-            unbreakable_item(event, &format!("projecte:{id}"), &format!("minecraft:{template}"));
+            unbreakable_item(
+                event,
+                &format!("projecte:{id}"),
+                &format!("minecraft:{template}"),
+            );
         }
         // Phase 2: rings, amulets, stones, lenses and relics.
         for (id, template) in [
-            ("iron_band", "iron_ingot"), ("volcanite_amulet", "nether_star"),
-            ("evertide_amulet", "nether_star"), ("black_hole_band", "iron_ingot"),
-            ("zero_ring", "iron_ingot"), ("harvest_goddess_band", "iron_ingot"),
-            ("ignition_ring", "iron_ingot"), ("swiftwolf_rending_gale", "nether_star"),
-            ("arcana_ring", "iron_ingot"), ("void_ring", "iron_ingot"),
-            ("body_stone", "diamond"), ("soul_stone", "diamond"),
-            ("mind_stone", "diamond"), ("life_stone", "diamond"),
-            ("destruction_catalyst", "blaze_powder"), ("hyperkinetic_lens", "glass"),
-            ("catalytic_lens", "glass"), ("mercurial_eye", "diamond"),
-            ("watch_of_flowing_time", "diamond"), ("dark_matter_shield", "shield"),
-            ("red_matter_shield", "shield"), ("gem_of_eternal_density", "diamond"),
-            ("dark_matter_trident", "trident"), ("red_matter_trident", "trident"),
-            ("rm_leggings", "iron_leggings"), ("archangel_smite", "bow"),
-            ("gem_boots", "iron_boots"), ("gem_chestplate", "iron_chestplate"),
-            ("gem_helmet", "iron_helmet"), ("gem_leggings", "iron_leggings"),
-            ("basic_alchemical_book", "book"), ("infinite_fuel", "coal"),
+            ("iron_band", "iron_ingot"),
+            ("volcanite_amulet", "nether_star"),
+            ("evertide_amulet", "nether_star"),
+            ("black_hole_band", "iron_ingot"),
+            ("zero_ring", "iron_ingot"),
+            ("harvest_goddess_band", "iron_ingot"),
+            ("ignition_ring", "iron_ingot"),
+            ("swiftwolf_rending_gale", "nether_star"),
+            ("arcana_ring", "iron_ingot"),
+            ("void_ring", "iron_ingot"),
+            ("body_stone", "diamond"),
+            ("soul_stone", "diamond"),
+            ("mind_stone", "diamond"),
+            ("life_stone", "diamond"),
+            ("destruction_catalyst", "blaze_powder"),
+            ("hyperkinetic_lens", "glass"),
+            ("catalytic_lens", "glass"),
+            ("mercurial_eye", "diamond"),
+            ("watch_of_flowing_time", "diamond"),
+            ("dark_matter_shield", "shield"),
+            ("red_matter_shield", "shield"),
+            ("gem_of_eternal_density", "diamond"),
+            ("dark_matter_trident", "trident"),
+            ("red_matter_trident", "trident"),
+            ("rm_leggings", "iron_leggings"),
+            ("archangel_smite", "bow"),
+            ("gem_boots", "iron_boots"),
+            ("gem_chestplate", "iron_chestplate"),
+            ("gem_helmet", "iron_helmet"),
+            ("gem_leggings", "iron_leggings"),
+            ("basic_alchemical_book", "book"),
+            ("infinite_fuel", "coal"),
             ("infinite_steak", "cooked_beef"),
-            ("magnum_star_ein", "nether_star"), ("magnum_star_zwei", "nether_star"),
-            ("magnum_star_drei", "nether_star"), ("magnum_star_vier", "nether_star"),
-            ("magnum_star_sphere", "nether_star"), ("magnum_star_omega", "nether_star"),
-            ("colossal_star_ein", "nether_star"), ("colossal_star_zwei", "nether_star"),
-            ("colossal_star_drei", "nether_star"), ("colossal_star_vier", "nether_star"),
-            ("colossal_star_sphere", "nether_star"), ("colossal_star_omega", "nether_star"),
+            ("magnum_star_ein", "nether_star"),
+            ("magnum_star_zwei", "nether_star"),
+            ("magnum_star_drei", "nether_star"),
+            ("magnum_star_vier", "nether_star"),
+            ("magnum_star_sphere", "nether_star"),
+            ("magnum_star_omega", "nether_star"),
+            ("colossal_star_ein", "nether_star"),
+            ("colossal_star_zwei", "nether_star"),
+            ("colossal_star_drei", "nether_star"),
+            ("colossal_star_vier", "nether_star"),
+            ("colossal_star_sphere", "nether_star"),
+            ("colossal_star_omega", "nether_star"),
             ("final_star_shard", "nether_star"),
-            ("advanced_alchemical_book", "book"), ("master_alchemical_book", "book"),
-            ("white_alchemical_bag", "chest"), ("orange_alchemical_bag", "chest"),
-            ("magenta_alchemical_bag", "chest"), ("light_blue_alchemical_bag", "chest"),
-            ("yellow_alchemical_bag", "chest"), ("lime_alchemical_bag", "chest"),
-            ("pink_alchemical_bag", "chest"), ("gray_alchemical_bag", "chest"),
-            ("light_gray_alchemical_bag", "chest"), ("cyan_alchemical_bag", "chest"),
-            ("purple_alchemical_bag", "chest"), ("blue_alchemical_bag", "chest"),
-            ("brown_alchemical_bag", "chest"), ("green_alchemical_bag", "chest"),
-            ("red_alchemical_bag", "chest"), ("black_alchemical_bag", "chest"),
-            ("rm_hoe", "iron_hoe"), ("rm_katar", "iron_sword"),
+            ("advanced_alchemical_book", "book"),
+            ("master_alchemical_book", "book"),
+            ("white_alchemical_bag", "chest"),
+            ("orange_alchemical_bag", "chest"),
+            ("magenta_alchemical_bag", "chest"),
+            ("light_blue_alchemical_bag", "chest"),
+            ("yellow_alchemical_bag", "chest"),
+            ("lime_alchemical_bag", "chest"),
+            ("pink_alchemical_bag", "chest"),
+            ("gray_alchemical_bag", "chest"),
+            ("light_gray_alchemical_bag", "chest"),
+            ("cyan_alchemical_bag", "chest"),
+            ("purple_alchemical_bag", "chest"),
+            ("blue_alchemical_bag", "chest"),
+            ("brown_alchemical_bag", "chest"),
+            ("green_alchemical_bag", "chest"),
+            ("red_alchemical_bag", "chest"),
+            ("black_alchemical_bag", "chest"),
+            ("rm_hoe", "iron_hoe"),
+            ("rm_katar", "iron_sword"),
             ("rm_morning_star", "iron_sword"),
         ] {
             if UNBREAKABLE.contains(&id) {
-                unbreakable_item(event, &format!("projecte:{id}"), &format!("minecraft:{template}"));
+                unbreakable_item(
+                    event,
+                    &format!("projecte:{id}"),
+                    &format!("minecraft:{template}"),
+                );
             } else {
-                item(event, &format!("projecte:{id}"), &format!("minecraft:{template}"), 1);
+                item(
+                    event,
+                    &format!("projecte:{id}"),
+                    &format!("minecraft:{template}"),
+                    1,
+                );
             }
         }
         let fuel_templates = [
@@ -403,25 +553,39 @@ impl Hooks for ProjectE {
     }
 
     fn register_commands(&self, _host: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
-        event.commands.push(Command::new("projecte emc [player:player]"));
+        event
+            .commands
+            .push(Command::new("projecte emc [player:player]"));
         event.commands.push(Command::op(
             "projecte emc set <player:player> <amount:integer>",
             2,
         ));
-        event.commands.push(Command::new("projecte learn [item:id]"));
-        event.commands.push(Command::new(
-            "projecte transmute <item:id> [count:integer]",
-        ));
+        event
+            .commands
+            .push(Command::new("projecte learn [item:id]"));
+        event
+            .commands
+            .push(Command::new("projecte transmute <item:id> [count:integer]"));
         event.commands.push(Command::new("projecte table"));
-        event.commands.push(Command::new("projecte value <item:id>"));
+        event
+            .commands
+            .push(Command::new("projecte value <item:id>"));
         event.commands.push(Command::new("projecte reset"));
         event.commands.push(Command::new("projecte roadmap"));
         event.commands.push(Command::new("projecte deposit"));
-        event.commands.push(Command::op("projecte knowledge all", 2));
-        event.commands.push(Command::op("projecte knowledge clear", 2));
+        event
+            .commands
+            .push(Command::op("projecte knowledge all", 2));
+        event
+            .commands
+            .push(Command::op("projecte knowledge clear", 2));
     }
 
-    fn run_mod_command(&self, host: &mut dyn ServerHost, event: &mut RunModCommandEvent<'_>) -> Flow {
+    fn run_mod_command(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut RunModCommandEvent<'_>,
+    ) -> Flow {
         let player = match event.source {
             CommandSource::Player { player, .. } => Some(*player),
             _ => None,
@@ -451,9 +615,9 @@ impl Hooks for ProjectE {
             };
             let uuid = acting.uuid();
             let mut items = vec![None; ui::table::TABLE_SLOTS];
-            for slot in 0..ui::table::TABLE_SLOTS {
+            for (slot, item) in items.iter_mut().enumerate() {
                 if let Some(id) = ui::server::item_at_slot(host, uuid, 0, slot) {
-                    items[slot] = stack(host, &id, 1);
+                    *item = stack(host, &id, 1);
                 }
             }
             if let Err(error) = host.open_menu(
@@ -463,7 +627,9 @@ impl Hooks for ProjectE {
                 items,
                 MenuReplace::CloseFirst,
             ) {
-                eprintln!("[projecte] could not open the transmutation table for {uuid}: {error:?}");
+                eprintln!(
+                    "[projecte] could not open the transmutation table for {uuid}: {error:?}"
+                );
             }
             return Flow::Cancel;
         }
@@ -483,7 +649,14 @@ impl Hooks for ProjectE {
             self.pending_novas
                 .lock()
                 .unwrap_or_else(|poisoned| poisoned.into_inner())
-                .insert(token, PendingNova { pos, radius, dimension });
+                .insert(
+                    token,
+                    PendingNova {
+                        pos,
+                        radius,
+                        dimension,
+                    },
+                );
             if let Err(error) = host.schedule_task(machines::NOVA_FUSE_TICKS, token) {
                 self.pending_novas
                     .lock()
@@ -509,7 +682,10 @@ impl Hooks for ProjectE {
             return;
         };
         if !machines::nova_detonate(host, level, pending.pos, pending.radius) {
-            eprintln!("[projecte] nova detonation at {:?} was refused", pending.pos);
+            eprintln!(
+                "[projecte] nova detonation at {:?} was refused",
+                pending.pos
+            );
         }
     }
 
@@ -517,14 +693,18 @@ impl Hooks for ProjectE {
         if !recipes::is_catalyst_recipe(event.recipe) {
             return;
         }
-        if let (Some(player), Some(stone)) =
-            (host.player(event.player), stack(host, PHILOSOPHERS_STONE, 1))
+        if let (Some(player), Some(stone)) = (
+            host.player(event.player),
+            stack(host, PHILOSOPHERS_STONE, 1),
+        ) && let Err(refusal) = player.give_stack(host, stone)
         {
-            if let Err(refusal) = player.give_stack(host, stone) {
-                say(host, event.player, Text::literal(format!(
+            say(
+                host,
+                event.player,
+                Text::literal(format!(
                     "§cYour Philosopher's Stone could not be returned: {refusal:?}."
-                )));
-            }
+                )),
+            );
         }
     }
 
@@ -557,19 +737,22 @@ impl Hooks for ProjectE {
             return;
         }
         let Ok(mut data) = data::get(host, event.uuid) else {
-            say(host, event.uuid, Text::literal("§cYour ProjectE data could not be read."));
+            say(
+                host,
+                event.uuid,
+                Text::literal("§cYour ProjectE data could not be read."),
+            );
             return;
         };
         let item = match ui::table::slot_role(event.slot as usize) {
             ui::table::SlotRole::Input | ui::table::SlotRole::Player => return,
             ui::table::SlotRole::Lock => {
-                let item = ui::atlas::menu_item(host, event.uuid, event.window, ui::table::LOCK_SLOT)
-                    .map(|(id, _)| id);
-                let next = match ui::table::plan_lock(
-                    item.as_deref(),
-                    &data,
-                    |id: &str| emc_value(host, id),
-                ) {
+                let item =
+                    ui::atlas::menu_item(host, event.uuid, event.window, ui::table::LOCK_SLOT)
+                        .map(|(id, _)| id);
+                let next = match ui::table::plan_lock(item.as_deref(), &data, |id: &str| {
+                    emc_value(host, id)
+                }) {
                     Ok(next) => next,
                     Err(message) => {
                         say(host, event.uuid, Text::literal(message));
@@ -583,23 +766,39 @@ impl Hooks for ProjectE {
                 return;
             }
             ui::table::SlotRole::Consume => {
-                let Some((item, count)) = ui::atlas::menu_item(
-                    host, event.uuid, event.window, ui::table::CONSUME_SLOT,
-                ) else {
-                    say(host, event.uuid, Text::literal("§cThere is nothing in the consume slot."));
+                let Some((item, count)) =
+                    ui::atlas::menu_item(host, event.uuid, event.window, ui::table::CONSUME_SLOT)
+                else {
+                    say(
+                        host,
+                        event.uuid,
+                        Text::literal("§cThere is nothing in the consume slot."),
+                    );
                     return;
                 };
-                let plan = match ui::table::plan_consume(&item, count, |id: &str| emc_value(host, id)) {
-                    Ok(plan) => plan,
-                    Err(message) => {
-                        say(host, event.uuid, Text::literal(message));
-                        return;
-                    }
-                };
+                let plan =
+                    match ui::table::plan_consume(&item, count, |id: &str| emc_value(host, id)) {
+                        Ok(plan) => plan,
+                        Err(message) => {
+                            say(host, event.uuid, Text::literal(message));
+                            return;
+                        }
+                    };
                 // Clear the slot before crediting: a failed removal must never
                 // pay out for an item the player still holds.
-                if !ui::server::clear_menu_slot(host, event.uuid, event.window, ui::table::CONSUME_SLOT) {
-                    say(host, event.uuid, Text::literal("§cThe consume slot could not be cleared; nothing was credited."));
+                if !ui::server::clear_menu_slot(
+                    host,
+                    event.uuid,
+                    event.window,
+                    ui::table::CONSUME_SLOT,
+                ) {
+                    say(
+                        host,
+                        event.uuid,
+                        Text::literal(
+                            "§cThe consume slot could not be cleared; nothing was credited.",
+                        ),
+                    );
                     return;
                 }
                 if let Err(error) = data::add_emc(host, event.uuid, plan.credited_emc) {
@@ -607,52 +806,78 @@ impl Hooks for ProjectE {
                     return;
                 }
                 if !ui::table::learn_for_consume(&mut data, &item, |id| emc_value(host, id) > 0) {
-                    say(host, event.uuid, Text::literal(format!(
-                        "§7{} was already known or cannot be learned.",
-                        emc::display_name(&item)
-                    )));
+                    say(
+                        host,
+                        event.uuid,
+                        Text::literal(format!(
+                            "§7{} was already known or cannot be learned.",
+                            emc::display_name(&item)
+                        )),
+                    );
                 }
                 if let Err(error) = data::set(host, event.uuid, data) {
                     say(host, event.uuid, Text::literal(format!("§c{error:?}")));
                     return;
                 }
-                say(host, event.uuid, Text::literal(format!(
-                    "§aConsumed 1x {} for §e{} EMC§a.",
-                    emc::display_name(&item), plan.credited_emc
-                )));
+                say(
+                    host,
+                    event.uuid,
+                    Text::literal(format!(
+                        "§aConsumed 1x {} for §e{} EMC§a.",
+                        emc::display_name(&item),
+                        plan.credited_emc
+                    )),
+                );
                 return;
             }
             ui::table::SlotRole::Unlearn => {
-                let Some((item, _)) = ui::atlas::menu_item(
-                    host, event.uuid, event.window, ui::table::UNLEARN_SLOT,
-                ) else {
-                    say(host, event.uuid, Text::literal("§cThere is nothing in the unlearn slot."));
+                let Some((item, _)) =
+                    ui::atlas::menu_item(host, event.uuid, event.window, ui::table::UNLEARN_SLOT)
+                else {
+                    say(
+                        host,
+                        event.uuid,
+                        Text::literal("§cThere is nothing in the unlearn slot."),
+                    );
                     return;
                 };
-                if let Err(message) = ui::table::plan_unlearn(
-                    &item,
-                    &data,
-                    |id: &str| emc_value(host, id),
-                ) {
+                if let Err(message) =
+                    ui::table::plan_unlearn(&item, &data, |id: &str| emc_value(host, id))
+                {
                     say(host, event.uuid, Text::literal(message));
                     return;
                 }
-                if !ui::server::clear_menu_slot(host, event.uuid, event.window, ui::table::UNLEARN_SLOT) {
-                    say(host, event.uuid, Text::literal("§cThe unlearn slot could not be cleared; nothing was changed."));
+                if !ui::server::clear_menu_slot(
+                    host,
+                    event.uuid,
+                    event.window,
+                    ui::table::UNLEARN_SLOT,
+                ) {
+                    say(
+                        host,
+                        event.uuid,
+                        Text::literal(
+                            "§cThe unlearn slot could not be cleared; nothing was changed.",
+                        ),
+                    );
                     return;
                 }
                 data.learned.remove(&item);
                 if let Err(error) = data::set(host, event.uuid, data) {
                     say(host, event.uuid, Text::literal(format!("§c{error:?}")));
                 }
-                say(host, event.uuid, Text::literal(format!(
-                    "§aUnlearned {}§a.", emc::display_name(&item)
-                )));
+                say(
+                    host,
+                    event.uuid,
+                    Text::literal(format!("§aUnlearned {}§a.", emc::display_name(&item))),
+                );
                 return;
             }
             ui::table::SlotRole::Output(_) => {
                 let page = table_page(host, event.uuid, event.window);
-                let Some(item) = ui::server::item_at_slot(host, event.uuid, page, event.slot as usize) else {
+                let Some(item) =
+                    ui::server::item_at_slot(host, event.uuid, page, event.slot as usize)
+                else {
                     return;
                 };
                 item
@@ -678,7 +903,11 @@ impl Hooks for ProjectE {
         ) {
             Ok(plan) => plan,
             Err(error) => {
-                say(host, event.uuid, Text::literal(format!("§c{}", error.message())));
+                say(
+                    host,
+                    event.uuid,
+                    Text::literal(format!("§c{}", error.message())),
+                );
                 return;
             }
         };
@@ -692,26 +921,38 @@ impl Hooks for ProjectE {
             Ok(settlement) => settlement,
             Err(error) => {
                 credit(host, event.uuid, reserved as i64);
-                say(host, event.uuid, Text::literal(format!("§c{}", error.message())));
+                say(
+                    host,
+                    event.uuid,
+                    Text::literal(format!("§c{}", error.message())),
+                );
                 return;
             }
         };
         if settlement.spent < reserved {
             credit(host, event.uuid, reserved - settlement.spent);
         }
-        say(host, event.uuid, Text::literal(format!(
-            "§aBought §e{}x {}§a for §e{} EMC§a.",
-            settlement.granted,
-            emc::display_name(item),
-            settlement.spent
-        )));
+        say(
+            host,
+            event.uuid,
+            Text::literal(format!(
+                "§aBought §e{}x {}§a for §e{} EMC§a.",
+                settlement.granted,
+                emc::display_name(item),
+                settlement.spent
+            )),
+        );
     }
 
     fn item_tooltip(&self, host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>) {
         tooltip_lines(host, event.stack, event.lines);
     }
 
-    fn screen_opening(&self, _host: &dyn ClientHost, event: &mut ScreenOpeningEvent<'_>) -> Option<ScreenOpening> {
+    fn screen_opening(
+        &self,
+        _host: &dyn ClientHost,
+        event: &mut ScreenOpeningEvent<'_>,
+    ) -> Option<ScreenOpening> {
         ui::screen::screen_opening(event.new)
     }
 
@@ -760,7 +1001,11 @@ impl BlockPart for ProjectEBlockEntity {}
 
 #[mod_api::horizon_part]
 impl BlockEntityPart for ProjectEBlockEntity {
-    fn block_entity(&self, _level: LevelSide, event: &mut BlockEntityEvent<'_>) -> Option<Compound> {
+    fn block_entity(
+        &self,
+        _level: LevelSide,
+        event: &mut BlockEntityEvent<'_>,
+    ) -> Option<Compound> {
         if event.block == TABLE {
             return Some(Compound::new());
         }
@@ -787,23 +1032,23 @@ impl BlockEntityPart for ProjectEBlockEntity {
         let Ok(data) = data::get(host, event.context.player) else {
             return;
         };
-        let current = event
-            .entity
-            .data
-            .first()
-            .copied()
-            .unwrap_or(0)
-            .max(0) as usize;
-        let last = data.learned.len().div_ceil(ui::table::MATTER_DISPLAY).max(1);
+        let current = event.entity.data.first().copied().unwrap_or(0).max(0) as usize;
+        let last = data
+            .learned
+            .len()
+            .div_ceil(ui::table::MATTER_DISPLAY)
+            .max(1);
         let next = ui::table::advance_page(current, forward, last);
         if next != current {
             if let Some(slot) = event.entity.data.first_mut() {
                 *slot = next as i32;
                 host.block_entity_sync(event.context.pos);
             } else {
-                say(host, event.context.player, Text::literal(
-                    "§cThe table has no data slot for its page.",
-                ));
+                say(
+                    host,
+                    event.context.player,
+                    Text::literal("§cThe table has no data slot for its page."),
+                );
             }
         }
     }
@@ -816,7 +1061,11 @@ impl BlockEntityPart for ProjectEBlockEntity {
         ui::screen::screen_draw(host, event.draw, event.block, event.data, event.origin);
     }
 
-    fn screen_click(&self, _host: &dyn ClientHost, event: &mut ScreenClickEvent<'_>) -> Option<i32> {
+    fn screen_click(
+        &self,
+        _host: &dyn ClientHost,
+        event: &mut ScreenClickEvent<'_>,
+    ) -> Option<i32> {
         ui::screen::screen_click(event.block, event.at)
     }
 
@@ -833,7 +1082,9 @@ impl MenuPart for TableMenuPart {
     fn menu_slot_rules(&self, _host: &dyn Host, event: &mut MenuSlotRulesEvent<'_>) {
         match ui::table::slot_role(event.slot) {
             ui::table::SlotRole::Output(_) => event.may_place = false,
-            ui::table::SlotRole::Lock | ui::table::SlotRole::Consume | ui::table::SlotRole::Unlearn => {
+            ui::table::SlotRole::Lock
+            | ui::table::SlotRole::Consume
+            | ui::table::SlotRole::Unlearn => {
                 event.max_stack = 1;
             }
             ui::table::SlotRole::Input | ui::table::SlotRole::Player => {}
@@ -846,7 +1097,11 @@ struct ChargePart;
 
 #[mod_api::horizon_part]
 impl ItemPart for ChargePart {
-    fn use_item(&self, host: HostSide<'_>, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
+    fn use_item(
+        &self,
+        host: HostSide<'_>,
+        event: &mut UseItemEvent<'_>,
+    ) -> Option<InteractionResult> {
         let HostSide::Server(host) = host else {
             return None;
         };
@@ -854,9 +1109,7 @@ impl ItemPart for ChargePart {
         charge::maximum_charge(&id)?;
         let player = host.player(event.player)?;
         let uuid = player.uuid();
-        let Some(slot) = player.selected_slot(host) else {
-            return None;
-        };
+        let slot = player.selected_slot(host)?;
         let mut stack = event.stack.clone();
         // Right-click is the item's ability (ProjectE's EXTRA_FUNCTION), not a
         // second charge path: V now handles free ±1 charge through input.rs.
@@ -914,10 +1167,10 @@ impl ItemPart for ChargePart {
             eprintln!("[projecte] charge write on {id} did not land; no EMC spent");
             return None;
         }
-        if balance_spent > 0 {
-            if let Err(error) = data::take_emc(host, uuid, balance_spent) {
-                eprintln!("[projecte] ability debit failed for {uuid}: {error:?}");
-            }
+        if balance_spent > 0
+            && let Err(error) = data::take_emc(host, uuid, balance_spent)
+        {
+            eprintln!("[projecte] ability debit failed for {uuid}: {error:?}");
         }
         Some(InteractionResult::Success)
     }
@@ -943,13 +1196,15 @@ impl ItemPart for StonePart {
     /// Portable crafting: ProjectE binds this to EXTRA_FUNCTION. Horizon has
     /// no native crafting menu or that keybind, so a right-click opens a
     /// one-row menu and the click handler matches the shaped/shapeless tables.
-    fn use_item(&self, host: HostSide<'_>, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
+    fn use_item(
+        &self,
+        host: HostSide<'_>,
+        event: &mut UseItemEvent<'_>,
+    ) -> Option<InteractionResult> {
         let HostSide::Server(host) = host else {
             return None;
         };
-        let Some(uuid) = host.player(event.player).map(|player| player.uuid()) else {
-            return None;
-        };
+        let uuid = host.player(event.player).map(|player| player.uuid())?;
         match host.open_menu(
             uuid,
             1,
@@ -976,19 +1231,21 @@ impl ItemPart for StonePart {
         let HostSide::Server(host) = host else {
             return None;
         };
-        let Some(level) = level_of(host, event.player) else {
-            return None;
-        };
+        let level = level_of(host, event.player)?;
         let from = level.block(host, event.pos)?.id(host);
         if !alchemical::is_transformable(&from) {
             return None;
         }
         let sneaking = is_sneaking(host, event.player);
         let Some(to) = transmutation::resolve(&from, sneaking) else {
-            say(host, event.player, Text::literal(format!(
-                "§7The stone has no second form for {}.",
-                emc::display_name(&from)
-            )));
+            say(
+                host,
+                event.player,
+                Text::literal(format!(
+                    "§7The stone has no second form for {}.",
+                    emc::display_name(&from)
+                )),
+            );
             return Some(InteractionResult::Fail);
         };
         let state = host.block_state_id(to)?;
@@ -998,17 +1255,27 @@ impl ItemPart for StonePart {
             state,
             BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS,
         ) {
-            Ok(true) => say(host, event.player, Text::literal(format!(
-                "§dTransmuted {} into §e{}§d.",
-                emc::display_name(&from),
-                emc::display_name(to)
-            ))),
-            Ok(false) => say(host, event.player, Text::literal(
-                "§7Nothing changed: the block is no longer what you clicked.",
-            )),
-            Err(reason) => say(host, event.player, Text::literal(format!(
-                "§cThe stone could not change the block: {reason:?}"
-            ))),
+            Ok(true) => say(
+                host,
+                event.player,
+                Text::literal(format!(
+                    "§dTransmuted {} into §e{}§d.",
+                    emc::display_name(&from),
+                    emc::display_name(to)
+                )),
+            ),
+            Ok(false) => say(
+                host,
+                event.player,
+                Text::literal("§7Nothing changed: the block is no longer what you clicked."),
+            ),
+            Err(reason) => say(
+                host,
+                event.player,
+                Text::literal(format!(
+                    "§cThe stone could not change the block: {reason:?}"
+                )),
+            ),
         }
         Some(InteractionResult::Consume)
     }
@@ -1049,13 +1316,39 @@ fn unbreakable_item(event: &mut ItemsEvent<'_>, id: &str, template: &str) {
 /// Every item registered through `unbreakable_item`, keyed without its
 /// namespace. `register` attaches `UnbreakablePart` to each.
 const UNBREAKABLE: &[&str] = &[
-    "dm_axe", "dm_boots", "dm_chestplate", "dm_hammer", "dm_helmet", "dm_hoe",
-    "dm_leggings", "dm_pick", "dm_shears", "dm_shovel", "dm_sword", "rm_axe",
-    "rm_boots", "rm_chestplate", "rm_hammer", "rm_helmet", "rm_pick",
-    "rm_shears", "rm_shovel", "rm_sword", "dark_matter_shield",
-    "red_matter_shield", "dark_matter_trident", "red_matter_trident",
-    "archangel_smite", "gem_boots", "gem_chestplate", "gem_helmet",
-    "gem_leggings", "rm_leggings", "rm_hoe", "rm_katar", "rm_morning_star",
+    "dm_axe",
+    "dm_boots",
+    "dm_chestplate",
+    "dm_hammer",
+    "dm_helmet",
+    "dm_hoe",
+    "dm_leggings",
+    "dm_pick",
+    "dm_shears",
+    "dm_shovel",
+    "dm_sword",
+    "rm_axe",
+    "rm_boots",
+    "rm_chestplate",
+    "rm_hammer",
+    "rm_helmet",
+    "rm_pick",
+    "rm_shears",
+    "rm_shovel",
+    "rm_sword",
+    "dark_matter_shield",
+    "red_matter_shield",
+    "dark_matter_trident",
+    "red_matter_trident",
+    "archangel_smite",
+    "gem_boots",
+    "gem_chestplate",
+    "gem_helmet",
+    "gem_leggings",
+    "rm_leggings",
+    "rm_hoe",
+    "rm_katar",
+    "rm_morning_star",
 ];
 
 fn level_of(host: &dyn Host, uuid: u128) -> Option<LevelRef> {
@@ -1077,7 +1370,9 @@ fn emc_value(host: &dyn Host, id: &str) -> u64 {
     match emc::value_mapped(host, id) {
         Ok(value) => value,
         Err(error) => {
-            eprintln!("[projecte] EMC data map lookup failed for {id}: {error:?}; using the static table");
+            eprintln!(
+                "[projecte] EMC data map lookup failed for {id}: {error:?}; using the static table"
+            );
             emc::value(id)
         }
     }
@@ -1132,12 +1427,12 @@ fn stack(host: &dyn Host, id: &str, count: u32) -> Option<ItemStack> {
 }
 
 fn say(host: &mut dyn ServerHost, uuid: u128, line: Text) {
-    if let Some(player) = host.player(uuid) {
-        if let Err(error) = player.tell(host, line) {
-            let _ = host.messages().broadcast(Text::literal(format!(
-                "[projecte] failed to deliver a message: {error:?}"
-            )));
-        }
+    if let Some(player) = host.player(uuid)
+        && let Err(error) = player.tell(host, line)
+    {
+        let _ = host.messages().broadcast(Text::literal(format!(
+            "[projecte] failed to deliver a message: {error:?}"
+        )));
     }
 }
 
@@ -1182,7 +1477,11 @@ fn portable_craft(host: &mut dyn ServerHost, uuid: u128, window: i32) -> bool {
             return false;
         };
         (0..count.min(9))
-            .map(|slot| menu.slot(host, slot).flatten().map(|item| item.item().id(host)))
+            .map(|slot| {
+                menu.slot(host, slot)
+                    .flatten()
+                    .map(|item| item.item().id(host))
+            })
             .collect()
     };
     let cells: Vec<Option<&str>> = ids.iter().map(|id| id.as_deref()).collect();
@@ -1203,7 +1502,11 @@ fn portable_craft(host: &mut dyn ServerHost, uuid: u128, window: i32) -> bool {
         && let Some(refund) = stack(host, PHILOSOPHERS_STONE, result.stone_refund)
         && let Err(error) = player.give_stack(host, refund)
     {
-        say(host, uuid, Text::literal(format!("§cCould not return the stone: {error:?}")));
+        say(
+            host,
+            uuid,
+            Text::literal(format!("§cCould not return the stone: {error:?}")),
+        );
     }
     let items: Vec<Option<ItemStack>> = {
         let Some(menu) = host.menu(uuid, window) else {
@@ -1326,7 +1629,9 @@ fn tooltip_lines(host: &dyn Host, stack: &ItemStack, lines: &mut Vec<(Text, u32)
     if value > 0 {
         lines.push((Text::literal(format!("§7EMC: §e{value}")), u32::MAX));
     }
-    if stack.count() > 1 && let Some(total) = alchemical::total_value(value, stack.count()) {
+    if stack.count() > 1
+        && let Some(total) = alchemical::total_value(value, stack.count())
+    {
         lines.push((Text::literal(format!("§7Stack EMC: §e{total}")), u32::MAX));
     }
     if let Some(tier) = alchemical::tier(item) {
@@ -1337,7 +1642,11 @@ fn tooltip_lines(host: &dyn Host, stack: &ItemStack, lines: &mut Vec<(Text, u32)
         lines.push((
             Text::literal(format!(
                 "§6Fuel tier {} · {} reference burn ticks · prev: {} · next: {} · block: {}",
-                tier + 1, burn, previous, next, block
+                tier + 1,
+                burn,
+                previous,
+                next,
+                block
             )),
             u32::MAX,
         ));
@@ -1376,7 +1685,11 @@ fn command_tokens(invocation: &CommandInvocation, host: &dyn Host) -> Vec<String
     tokens
 }
 
-fn command(host: &mut dyn ServerHost, player: Option<PlayerRef>, invocation: &CommandInvocation) -> bool {
+fn command(
+    host: &mut dyn ServerHost,
+    player: Option<PlayerRef>,
+    invocation: &CommandInvocation,
+) -> bool {
     let tokens = command_tokens(invocation, host);
     let Some(player) = player else {
         feedback(host, Text::literal("§cThis command needs a player."));
@@ -1384,9 +1697,12 @@ fn command(host: &mut dyn ServerHost, player: Option<PlayerRef>, invocation: &Co
     };
     let uuid = player.uuid();
     let Some(sub) = tokens.get(1).map(String::as_str) else {
-        feedback(host, Text::literal(
-            "§cUsage: /projecte <emc|learn|transmute|table|value|reset|roadmap|deposit|knowledge>",
-        ));
+        feedback(
+            host,
+            Text::literal(
+                "§cUsage: /projecte <emc|learn|transmute|table|value|reset|roadmap|deposit|knowledge>",
+            ),
+        );
         return true;
     };
     match sub {
@@ -1395,15 +1711,24 @@ fn command(host: &mut dyn ServerHost, player: Option<PlayerRef>, invocation: &Co
         "learn" => command_learn(host, uuid, &tokens[2..]),
         "transmute" => command_transmute(host, uuid, &tokens[2..]),
         "table" => {
-            feedback(host, Text::literal("§7Use the Transmutation Table block to open its screen."));
+            feedback(
+                host,
+                Text::literal("§7Use the Transmutation Table block to open its screen."),
+            );
             true
         }
         "deposit" => {
             match deposit_menu::open(host, uuid) {
-                Some(_) => feedback(host, Text::literal(
-                    "§aPut items in the top nine slots, then click the green slot to deposit them.",
-                )),
-                None => feedback(host, Text::literal("§cThe deposit menu could not be opened for you.")),
+                Some(_) => feedback(
+                    host,
+                    Text::literal(
+                        "§aPut items in the top nine slots, then click the green slot to deposit them.",
+                    ),
+                ),
+                None => feedback(
+                    host,
+                    Text::literal("§cThe deposit menu could not be opened for you."),
+                ),
             }
             true
         }
@@ -1415,21 +1740,37 @@ fn command(host: &mut dyn ServerHost, player: Option<PlayerRef>, invocation: &Co
             let id = normalize_item(raw);
             let value = emc_value(host, &id);
             if value == 0 {
-                feedback(host, Text::literal(format!("§7{} has no EMC value.", emc::display_name(&id))));
+                feedback(
+                    host,
+                    Text::literal(format!("§7{} has no EMC value.", emc::display_name(&id))),
+                );
             } else {
-                feedback(host, Text::literal(format!("§e{}§7: §e{} EMC", emc::display_name(&id), value)));
+                feedback(
+                    host,
+                    Text::literal(format!("§e{}§7: §e{} EMC", emc::display_name(&id), value)),
+                );
             }
             true
         }
         "roadmap" => {
             for node in progression::NODES {
-                feedback(host, Text::literal(format!(
-                    "§7[S{}:{}] [{}] §e{}§7 - {} | needs: {} | API: {}",
-                    node.stage, node.id, node.status.label(), node.name,
-                    node.unlocks,
-                    if node.prerequisites.is_empty() { "none".to_string() } else { node.prerequisites.join(", ") },
-                    node.horizon
-                )));
+                feedback(
+                    host,
+                    Text::literal(format!(
+                        "§7[S{}:{}] [{}] §e{}§7 - {} | needs: {} | API: {}",
+                        node.stage,
+                        node.id,
+                        node.status.label(),
+                        node.name,
+                        node.unlocks,
+                        if node.prerequisites.is_empty() {
+                            "none".to_string()
+                        } else {
+                            node.prerequisites.join(", ")
+                        },
+                        node.horizon
+                    )),
+                );
             }
             true
         }
@@ -1448,9 +1789,12 @@ fn command(host: &mut dyn ServerHost, player: Option<PlayerRef>, invocation: &Co
             true
         }
         _ => {
-            feedback(host, Text::literal(
-                "§cUsage: /projecte <emc|learn|transmute|table|value|reset|roadmap|deposit|knowledge>",
-            ));
+            feedback(
+                host,
+                Text::literal(
+                    "§cUsage: /projecte <emc|learn|transmute|table|value|reset|roadmap|deposit|knowledge>",
+                ),
+            );
             true
         }
     }
@@ -1458,7 +1802,10 @@ fn command(host: &mut dyn ServerHost, player: Option<PlayerRef>, invocation: &Co
 
 fn command_knowledge(host: &mut dyn ServerHost, uuid: u128, args: &[String]) -> bool {
     let Ok(mut data) = data::get(host, uuid) else {
-        feedback(host, Text::literal("§cYour ProjectE data could not be read."));
+        feedback(
+            host,
+            Text::literal("§cYour ProjectE data could not be read."),
+        );
         return true;
     };
     match args.first().map(String::as_str) {
@@ -1479,9 +1826,10 @@ fn command_knowledge(host: &mut dyn ServerHost, uuid: u128, args: &[String]) -> 
                 Err(error) => feedback(host, Text::literal(format!("§c{error:?}"))),
             }
         }
-        _ => feedback(host, Text::literal(
-            "§cUsage: /projecte knowledge <all|clear>",
-        )),
+        _ => feedback(
+            host,
+            Text::literal("§cUsage: /projecte knowledge <all|clear>"),
+        ),
     }
     true
 }
@@ -1489,7 +1837,10 @@ fn command_knowledge(host: &mut dyn ServerHost, uuid: u128, args: &[String]) -> 
 fn command_emc(host: &mut dyn ServerHost, uuid: u128, args: &[String]) -> bool {
     if args.first().map(String::as_str) == Some("set") {
         if args.len() < 3 {
-            feedback(host, Text::literal("§cUsage: /projecte emc set <player> <amount>"));
+            feedback(
+                host,
+                Text::literal("§cUsage: /projecte emc set <player> <amount>"),
+            );
             return true;
         }
         let Some(target) = host.players().player_by_name(&args[1]) else {
@@ -1501,7 +1852,10 @@ fn command_emc(host: &mut dyn ServerHost, uuid: u128, args: &[String]) -> bool {
             return true;
         };
         if amount < 0 {
-            feedback(host, Text::literal("§cA negative EMC balance is not allowed."));
+            feedback(
+                host,
+                Text::literal("§cA negative EMC balance is not allowed."),
+            );
             return true;
         }
         let Ok(mut data) = data::get(host, target.uuid()) else {
@@ -1511,9 +1865,10 @@ fn command_emc(host: &mut dyn ServerHost, uuid: u128, args: &[String]) -> bool {
         data.emc = amount;
         let name = target.name(host).unwrap_or_default();
         match data::set(host, target.uuid(), data.clone()) {
-            Ok(()) => feedback(host, Text::literal(format!(
-                "§aSet {name}'s EMC to §e{}§a.", data.emc
-            ))),
+            Ok(()) => feedback(
+                host,
+                Text::literal(format!("§aSet {name}'s EMC to §e{}§a.", data.emc)),
+            ),
             Err(error) => feedback(host, Text::literal(format!("§c{error:?}"))),
         }
         return true;
@@ -1533,10 +1888,14 @@ fn command_emc(host: &mut dyn ServerHost, uuid: u128, args: &[String]) -> bool {
     };
     let name = target.name(host).unwrap_or_default();
     match data::get(host, target.uuid()) {
-        Ok(data) => feedback(host, Text::literal(format!(
-            "§e{name}§7 has §e{} EMC§7 and §e{}§7 learned items.",
-            data.emc, data.learned.len()
-        ))),
+        Ok(data) => feedback(
+            host,
+            Text::literal(format!(
+                "§e{name}§7 has §e{} EMC§7 and §e{}§7 learned items.",
+                data.emc,
+                data.learned.len()
+            )),
+        ),
         Err(error) => feedback(host, Text::literal(format!("§c{error:?}"))),
     }
     true
@@ -1549,13 +1908,23 @@ fn command_learn(host: &mut dyn ServerHost, uuid: u128, args: &[String]) -> bool
     let mut learn = Vec::new();
     if args.first().map(String::as_str) == Some("all") {
         let stacks = player.inventory(host).unwrap_or_default();
-        learn.extend(stacks.iter().map(|stack| normalize_item(&stack.item().id(host))));
+        learn.extend(
+            stacks
+                .iter()
+                .map(|stack| normalize_item(&stack.item().id(host))),
+        );
     } else if let Some(raw) = args.first() {
         learn.push(normalize_item(raw));
-    } else if let Some(stack) = player.inventory(host).and_then(|slots| slots.first().cloned()) {
+    } else if let Some(stack) = player
+        .inventory(host)
+        .and_then(|slots| slots.first().cloned())
+    {
         learn.push(normalize_item(&stack.item().id(host)));
     } else {
-        feedback(host, Text::literal("§cHold an item, or use /projecte learn all."));
+        feedback(
+            host,
+            Text::literal("§cHold an item, or use /projecte learn all."),
+        );
         return true;
     }
     let Ok(mut data) = data::get(host, uuid) else {
@@ -1574,11 +1943,19 @@ fn command_learn(host: &mut dyn ServerHost, uuid: u128, args: &[String]) -> bool
     }
     let total = data.learned.len();
     match data::set(host, uuid, data) {
-        Ok(()) => feedback(host, Text::literal(format!(
-            "§aLearned §e{}§a new item(s); §e{}§a known.{}",
-            added, total,
-            if no_value > 0 { format!(" §7({no_value} item(s) have no EMC value.)") } else { String::new() }
-        ))),
+        Ok(()) => feedback(
+            host,
+            Text::literal(format!(
+                "§aLearned §e{}§a new item(s); §e{}§a known.{}",
+                added,
+                total,
+                if no_value > 0 {
+                    format!(" §7({no_value} item(s) have no EMC value.)")
+                } else {
+                    String::new()
+                }
+            )),
+        ),
         Err(error) => feedback(host, Text::literal(format!("§c{error:?}"))),
     }
     true
@@ -1586,7 +1963,10 @@ fn command_learn(host: &mut dyn ServerHost, uuid: u128, args: &[String]) -> bool
 
 fn command_transmute(host: &mut dyn ServerHost, uuid: u128, args: &[String]) -> bool {
     let Some(raw) = args.first() else {
-        feedback(host, Text::literal("§cUsage: /projecte transmute <item> [count]"));
+        feedback(
+            host,
+            Text::literal("§cUsage: /projecte transmute <item> [count]"),
+        );
         return true;
     };
     let id = normalize_item(raw);
@@ -1594,7 +1974,10 @@ fn command_transmute(host: &mut dyn ServerHost, uuid: u128, args: &[String]) -> 
         Some(value) => match value.parse::<u32>() {
             Ok(count) if (1..=4096).contains(&count) => count,
             _ => {
-                feedback(host, Text::literal("§cCount must be a whole number from 1 to 4096."));
+                feedback(
+                    host,
+                    Text::literal("§cCount must be a whole number from 1 to 4096."),
+                );
                 return true;
             }
         },
@@ -1602,7 +1985,10 @@ fn command_transmute(host: &mut dyn ServerHost, uuid: u128, args: &[String]) -> 
     };
     let value = emc_value(host, &id);
     if value == 0 {
-        feedback(host, Text::literal(format!("§c{} has no EMC value.", emc::display_name(&id))));
+        feedback(
+            host,
+            Text::literal(format!("§c{} has no EMC value.", emc::display_name(&id))),
+        );
         return true;
     }
     let Ok(data) = data::get(host, uuid) else {
@@ -1610,13 +1996,21 @@ fn command_transmute(host: &mut dyn ServerHost, uuid: u128, args: &[String]) -> 
         return true;
     };
     if !data.learned.contains(&id) {
-        feedback(host, Text::literal(format!(
-            "§cYou have not learned {}. Use /projecte learn while holding it.",
-            emc::display_name(&id)
-        )));
+        feedback(
+            host,
+            Text::literal(format!(
+                "§cYou have not learned {}. Use /projecte learn while holding it.",
+                emc::display_name(&id)
+            )),
+        );
         return true;
     }
-    let plan = match transaction::plan_purchase(value, count, data.emc as u64, inventory_room(host, uuid, &id)) {
+    let plan = match transaction::plan_purchase(
+        value,
+        count,
+        data.emc as u64,
+        inventory_room(host, uuid, &id),
+    ) {
         Ok(plan) => plan,
         Err(error) => {
             feedback(host, Text::literal(format!("§c{}", error.message())));
@@ -1640,9 +2034,14 @@ fn command_transmute(host: &mut dyn ServerHost, uuid: u128, args: &[String]) -> 
     if settlement.spent < reserved {
         credit(host, uuid, reserved - settlement.spent);
     }
-    feedback(host, Text::literal(format!(
-        "§aTransmuted §e{}x {}§a for §e{} EMC§a.",
-        settlement.granted, emc::display_name(&id), settlement.spent
-    )));
+    feedback(
+        host,
+        Text::literal(format!(
+            "§aTransmuted §e{}x {}§a for §e{} EMC§a.",
+            settlement.granted,
+            emc::display_name(&id),
+            settlement.spent
+        )),
+    );
     true
 }

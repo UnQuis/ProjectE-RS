@@ -166,12 +166,7 @@ pub(crate) fn repel_vector(center: [f64; 3], entity: [f64; 3]) -> [f64; 3] {
         entity[1] - center[1],
         entity[2] - center[2],
     ];
-    let distance = delta
-        .iter()
-        .map(|value| value * value)
-        .sum::<f64>()
-        .sqrt()
-        + 0.1;
+    let distance = delta.iter().map(|value| value * value).sum::<f64>().sqrt() + 0.1;
     let scale = 1.0 / (1.5 * distance);
     [delta[0] * scale, delta[1] * scale, delta[2] * scale]
 }
@@ -204,11 +199,14 @@ pub(crate) fn interdiction_tick(host: &mut dyn ServerHost, level: LevelRef, pos:
         };
         let push = repel_vector(center, at);
         let velocity = entity.velocity(host).unwrap_or([0.0, 0.0, 0.0]);
-        if entity.set_velocity(host, [
-            velocity[0] + push[0],
-            velocity[1] + push[1],
-            velocity[2] + push[2],
-        ]) {
+        if entity.set_velocity(
+            host,
+            [
+                velocity[0] + push[0],
+                velocity[1] + push[1],
+                velocity[2] + push[2],
+            ],
+        ) {
             repelled += 1;
         }
     }
@@ -309,7 +307,13 @@ pub(crate) fn container(block: &str) -> Option<ModContainer> {
     if block == ALCHEMICAL_CHEST {
         // ProjectE: a 104-slot (8 x 13) chest, inventory written at NBT root.
         let all = slots(0, 104);
-        return Some(container_of(104, all.clone(), all.clone(), faces(all, Vec::new()), "projecte:alchemical_chest"));
+        return Some(container_of(
+            104,
+            all.clone(),
+            all.clone(),
+            faces(all, Vec::new()),
+            "projecte:alchemical_chest",
+        ));
     }
     let machine = Machine::of(block)?;
     match machine {
@@ -342,7 +346,13 @@ pub(crate) fn container(block: &str) -> Option<ModContainer> {
         Machine::Condenser(_) => {
             // MK1 uses one 91-slot handler for both input and output.
             let all = slots(0, 91);
-            Some(container_of(91, all.clone(), all.clone(), faces(all.clone(), all), condenser::ENERGY_CONDENSER))
+            Some(container_of(
+                91,
+                all.clone(),
+                all.clone(),
+                faces(all.clone(), all),
+                condenser::ENERGY_CONDENSER,
+            ))
         }
         Machine::Collector(tier) => {
             let (count, input_count) = [(11, 8), (15, 12), (19, 16)][tier];
@@ -406,7 +416,12 @@ fn write_emc(nbt: &mut Compound, value: i64) {
     write_long(nbt, EMC_KEY, value.max(0));
 }
 
-fn migrate_legacy_buffer(host: &mut dyn ServerHost, pos: [i32; 3], nbt: &mut Compound, max: i64) -> bool {
+fn migrate_legacy_buffer(
+    host: &mut dyn ServerHost,
+    pos: [i32; 3],
+    nbt: &mut Compound,
+    max: i64,
+) -> bool {
     if nbt.get(&EMC_KEY.into()).is_some() {
         return true;
     }
@@ -458,7 +473,10 @@ fn collector_sun(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> u8 {
         .unwrap_or(0)
         .clamp(0, 15) as u8;
     let time = level.day_time(host).unwrap_or(0).rem_euclid(24_000);
-    let raining = level.weather(host).map(|weather| weather.0 >= 0.2).unwrap_or(false);
+    let raining = level
+        .weather(host)
+        .map(|weather| weather.0 >= 0.2)
+        .unwrap_or(false);
     let daytime = !(12_300..=23_850).contains(&time) && !raining;
     let sky_open = level.can_see_sky(host, above).unwrap_or(false);
     collector_sun_level(
@@ -662,7 +680,14 @@ fn collector_tick(
     }
 
     if stored > 0 {
-        stored -= push_emc(host, level, pos, machine, stored, stored.min(machine.transfer()));
+        stored -= push_emc(
+            host,
+            level,
+            pos,
+            machine,
+            stored,
+            stored.min(machine.transfer()),
+        );
     }
     write_emc(&mut event.entity.nbt, stored);
     write_long(&mut event.entity.nbt, MICRO_KEY, next_micro);
@@ -720,7 +745,14 @@ fn relay_tick(
     }
 
     if stored > 0 {
-        let sent = push_emc(host, level, pos, machine, stored, stored.min(machine.transfer()));
+        let sent = push_emc(
+            host,
+            level,
+            pos,
+            machine,
+            stored,
+            stored.min(machine.transfer()),
+        );
         stored -= sent;
         if sent > 0 {
             let bonus = read_long(&event.entity.nbt, BONUS_KEY)
@@ -803,14 +835,21 @@ fn condenser_tick(
         let settled = match condenser::settle_input_conversion(plan, consumed) {
             Ok(settled) => settled,
             Err(error) => {
-                eprintln!("[projecte] condenser input settlement refused: {}", error.message());
+                eprintln!(
+                    "[projecte] condenser input settlement refused: {}",
+                    error.message()
+                );
                 continue;
             }
         };
         let remaining = input.count().saturating_sub(consumed);
         event.entity.items[slot] = if remaining > 0 {
             let mut rest = input;
-            if rest.set_count(remaining).is_ok() { Some(rest) } else { None }
+            if rest.set_count(remaining).is_ok() {
+                Some(rest)
+            } else {
+                None
+            }
         } else {
             None
         };
@@ -883,7 +922,11 @@ pub(crate) fn tick(host: &mut dyn ServerHost, event: &mut mod_api::BlockEntityTi
     {
         return;
     }
-    let required_slots = if matches!(machine, Machine::Condenser(_)) { 9 } else { 3 };
+    let required_slots = if matches!(machine, Machine::Condenser(_)) {
+        9
+    } else {
+        3
+    };
     if event.entity.items.len() < required_slots {
         event.entity.items.resize(required_slots, None);
     }
@@ -913,7 +956,10 @@ pub(crate) fn collect(host: &mut dyn ServerHost, pos: [i32; 3], player: u128) {
     let collected = read_emc(&nbt).min(machine.capacity());
     if collected == 0 {
         if let Some(subject) = host.player(player) {
-            let _ = subject.tell(host, Text::literal("§7This machine has not collected any EMC yet."));
+            let _ = subject.tell(
+                host,
+                Text::literal("§7This machine has not collected any EMC yet."),
+            );
         }
         return;
     }
@@ -921,19 +967,23 @@ pub(crate) fn collect(host: &mut dyn ServerHost, pos: [i32; 3], player: u128) {
         Ok(total) => {
             let mut patch = Compound::new();
             write_emc(&mut patch, 0);
-            if entity.merge_data(host, patch).unwrap_or(false) {
-                if let Some(subject) = host.player(player) {
-                    let _ = subject.tell(host, Text::literal(format!(
+            if entity.merge_data(host, patch).unwrap_or(false)
+                && let Some(subject) = host.player(player)
+            {
+                let _ = subject.tell(
+                    host,
+                    Text::literal(format!(
                         "§dCollected §e{collected} EMC§d. Balance: §e{total}§d."
-                    )));
-                }
+                    )),
+                );
             }
         }
         Err(_) => {
             if let Some(subject) = host.player(player) {
-                let _ = subject.tell(host, Text::literal(
-                    "§cCould not save your EMC balance; machine buffer was kept.",
-                ));
+                let _ = subject.tell(
+                    host,
+                    Text::literal("§cCould not save your EMC balance; machine buffer was kept."),
+                );
             }
         }
     }
@@ -1004,7 +1054,10 @@ mod tests {
         // The reference force tends to a constant 1/1.5 as distance grows;
         // it is bounded, not strictly decreasing.
         assert!(near[0] <= 1.0 / 1.5 && far[0] <= 1.0 / 1.5);
-        assert_eq!(repel_vector([1.0, 2.0, 3.0], [1.0, 2.0, 3.0]), [0.0, 0.0, 0.0]);
+        assert_eq!(
+            repel_vector([1.0, 2.0, 3.0], [1.0, 2.0, 3.0]),
+            [0.0, 0.0, 0.0]
+        );
     }
 
     #[test]
@@ -1040,15 +1093,30 @@ mod tests {
             (RELAYS[0], 8, "projecte:relay_mk1", vec![7]),
             (RELAYS[1], 14, "projecte:relay_mk2", vec![13]),
             (RELAYS[2], 22, "projecte:relay_mk3", vec![21]),
-            (condenser::ENERGY_CONDENSER, 91, condenser::ENERGY_CONDENSER, (0..91).collect()),
-            (condenser::ENERGY_CONDENSER_MK2, 84, condenser::ENERGY_CONDENSER_MK2, (42..84).collect()),
+            (
+                condenser::ENERGY_CONDENSER,
+                91,
+                condenser::ENERGY_CONDENSER,
+                (0..91).collect(),
+            ),
+            (
+                condenser::ENERGY_CONDENSER_MK2,
+                84,
+                condenser::ENERGY_CONDENSER_MK2,
+                (42..84).collect(),
+            ),
             (
                 condenser::ENERGY_CONDENSER_MK3,
                 condenser::MK3_INPUT_SLOTS,
                 condenser::CONDENSER_MK3_INPUT_MENU,
                 Vec::new(),
             ),
-            (ALCHEMICAL_CHEST, 104, "projecte:alchemical_chest", (0..104).collect()),
+            (
+                ALCHEMICAL_CHEST,
+                104,
+                "projecte:alchemical_chest",
+                (0..104).collect(),
+            ),
         ] {
             let container = container(block).unwrap_or_else(|| panic!("no container for {block}"));
             assert_eq!(container.slots, count, "{block}");

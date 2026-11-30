@@ -150,11 +150,7 @@ pub(crate) const NODES: &[Node] = &[
         name: "Energy Condenser MK1 and MK2",
         stage: 2,
         status: Status::Partial,
-        prerequisites: &[
-            "relay_mk1",
-            "transmutation_table",
-            "alchemical_chest",
-        ],
+        prerequisites: &["relay_mk1", "transmutation_table", "alchemical_chest"],
         unlocks: "Automatic item duplication paid for with EMC",
         horizon: "MK1 uses block_entity_container and NBT; MK2 batching and inventory layout remain missing",
     },

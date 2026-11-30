@@ -254,10 +254,7 @@ pub fn prune_known(
 
 /// Read the player's data. The attachment read may insert the default and may
 /// fail; callers must not treat a failure as "empty data".
-pub fn get(
-    host: &mut dyn mod_api::Host,
-    uuid: u128,
-) -> Result<PlayerData, AttachmentError> {
+pub fn get(host: &mut dyn mod_api::Host, uuid: u128) -> Result<PlayerData, AttachmentError> {
     PLAYER.get(host, Holder::Player(uuid))
 }
 
@@ -272,25 +269,23 @@ pub fn set(
 
 /// Change the balance by a signed amount, rejecting negative results and
 /// overflow instead of clamping them. Returns the new balance.
-pub fn add_emc(
-    host: &mut dyn mod_api::Host,
-    uuid: u128,
-    amount: i64,
-) -> Result<i64, DataError> {
+pub fn add_emc(host: &mut dyn mod_api::Host, uuid: u128, amount: i64) -> Result<i64, DataError> {
     if amount == i64::MIN {
         return Err(DataError::BalanceOverflow);
     }
     let mut data = get(host, uuid)?;
     let next = if amount < 0 {
         let required = amount.checked_neg().ok_or(DataError::BalanceOverflow)?;
-        data.emc.checked_sub(required).ok_or_else(|| {
+        data.emc.checked_sub(required).ok_or({
             DataError::InsufficientEmc {
                 required,
                 available: data.emc,
             }
         })?
     } else {
-        data.emc.checked_add(amount).ok_or(DataError::BalanceOverflow)?
+        data.emc
+            .checked_add(amount)
+            .ok_or(DataError::BalanceOverflow)?
     };
     data.emc = next;
     set(host, uuid, data)?;
@@ -309,11 +304,7 @@ pub fn try_add_emc(
 
 /// Withdraw EMC only when the whole amount is available. The balance can never
 /// go negative, and a failed write is reported to the caller.
-pub fn take_emc(
-    host: &mut dyn mod_api::Host,
-    uuid: u128,
-    amount: i64,
-) -> Result<i64, DataError> {
+pub fn take_emc(host: &mut dyn mod_api::Host, uuid: u128, amount: i64) -> Result<i64, DataError> {
     if amount < 0 {
         return Err(DataError::NegativeAmount);
     }
@@ -392,7 +383,10 @@ mod tests {
 
     #[test]
     fn empty_saved_compound_is_rejected() {
-        assert_eq!(decode_player(&Compound::new()), Err(AttachmentError::Decode));
+        assert_eq!(
+            decode_player(&Compound::new()),
+            Err(AttachmentError::Decode)
+        );
     }
 
     #[test]
@@ -485,13 +479,13 @@ mod tests {
         let mut data = sample();
         data.full_knowledge = true;
         let encoded = encode_player(&data).unwrap();
-        assert_eq!(decode_player(&encoded).unwrap().full_knowledge, true);
+        assert!(decode_player(&encoded).unwrap().full_knowledge);
 
         // A save written before the Tome has no full_knowledge key.
         let mut legacy = Compound::new();
         legacy.insert("emc".into(), Tag::Long(0));
         legacy.insert("learned".into(), Tag::List(Vec::new()));
-        assert_eq!(decode_player(&legacy).unwrap().full_knowledge, false);
+        assert!(!decode_player(&legacy).unwrap().full_knowledge);
 
         let mut wrong_type = legacy;
         wrong_type.insert("full_knowledge".into(), Tag::String("yes".into()));
@@ -504,10 +498,10 @@ mod tests {
         let has_value = |id: &str| crate::emc::value(id) > 0;
         let blacklist: BTreeSet<String> = ["minecraft:diamond".to_string()].into_iter().collect();
 
-        assert!(data.learn("minecraft:diamond", &blacklist, has_value) == false);
-        assert!(data.learn("minecraft:not_an_item", &BTreeSet::new(), has_value) == false);
+        assert!(!data.learn("minecraft:diamond", &blacklist, has_value));
+        assert!(!data.learn("minecraft:not_an_item", &BTreeSet::new(), has_value));
         assert!(data.learn("minecraft:iron_ingot", &BTreeSet::new(), has_value));
-        assert!(data.learn("minecraft:iron_ingot", &BTreeSet::new(), has_value) == false);
+        assert!(!data.learn("minecraft:iron_ingot", &BTreeSet::new(), has_value));
         assert!(data.has_knowledge("minecraft:iron_ingot"));
         assert!(!data.has_knowledge("minecraft:diamond"));
     }
@@ -518,8 +512,8 @@ mod tests {
         assert!(data.learn(TOME_ID, &BTreeSet::new(), |_| false));
         assert!(data.full_knowledge);
         assert!(data.has_knowledge("minecraft:diamond"));
-        assert!(data.learn("minecraft:diamond", &BTreeSet::new(), |_| true) == false);
-        assert!(data.grant_full_knowledge() == false, "already granted");
+        assert!(!data.learn("minecraft:diamond", &BTreeSet::new(), |_| true));
+        assert!(!data.grant_full_knowledge(), "already granted");
 
         data.clear_knowledge();
         assert!(!data.full_knowledge);

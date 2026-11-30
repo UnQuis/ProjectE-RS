@@ -59,7 +59,11 @@ pub(crate) fn draw(draw: &mut dyn DrawContext, block: &str, data: &[i32], origin
     let Some(layout) = screen(block) else {
         return;
     };
-    fill(draw, [origin[0], origin[1], layout.width, layout.height], PANEL);
+    fill(
+        draw,
+        [origin[0], origin[1], layout.width, layout.height],
+        PANEL,
+    );
     let title = crate::emc::display_name(block);
     draw.text(&title, [origin[0] + MARGIN, origin[1] + 5.0], TEXT, true);
 
@@ -79,7 +83,11 @@ pub(crate) fn draw(draw: &mut dyn DrawContext, block: &str, data: &[i32], origin
     let bars = data.len().clamp(1, 4);
     let bar_w = (layout.width - MARGIN * 2.0 - (bars as f32 - 1.0) * 4.0) / bars as f32;
     for (index, value) in data.iter().take(4).enumerate() {
-        let maximum = if index == 1 && bars == 4 { 16.0 } else { 1000.0 };
+        let maximum = if index == 1 && bars == 4 {
+            16.0
+        } else {
+            1000.0
+        };
         let filled = (*value as f32).clamp(0.0, maximum) / maximum;
         let bar = [
             origin[0] + MARGIN + index as f32 * (bar_w + 4.0),
@@ -101,9 +109,17 @@ fn fill(draw: &mut dyn DrawContext, rect: [f32; 4], argb: u32) {
 
 fn outline(draw: &mut dyn DrawContext, rect: [f32; 4], argb: u32, width: f32) {
     fill(draw, [rect[0], rect[1], rect[2], width], argb);
-    fill(draw, [rect[0], rect[1] + rect[3] - width, rect[2], width], argb);
+    fill(
+        draw,
+        [rect[0], rect[1] + rect[3] - width, rect[2], width],
+        argb,
+    );
     fill(draw, [rect[0], rect[1], width, rect[3]], argb);
-    fill(draw, [rect[0] + rect[2] - width, rect[1], width, rect[3]], argb);
+    fill(
+        draw,
+        [rect[0] + rect[2] - width, rect[1], width, rect[3]],
+        argb,
+    );
 }
 
 #[cfg(test)]

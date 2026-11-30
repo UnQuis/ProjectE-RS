@@ -24,7 +24,8 @@ pub(crate) fn clear_menu_slot(
     let Some(menu) = host.menu(uuid, window) else {
         return false;
     };
-    let Some(MenuSlotBacking::BlockEntity { level, pos, slot }) = menu.slot_backing(host, slot) else {
+    let Some(MenuSlotBacking::BlockEntity { level, pos, slot }) = menu.slot_backing(host, slot)
+    else {
         return false;
     };
     let Some(entity) = host.block_entity(level, pos) else {
@@ -52,7 +53,9 @@ pub(crate) fn item_at_slot(
         Err(error) => {
             // The static table is a deliberate, diagnosed fallback — never a
             // silent substitution for a broken data map.
-            eprintln!("[projecte] EMC data map lookup failed for {id}: {error:?}; using static value");
+            eprintln!(
+                "[projecte] EMC data map lookup failed for {id}: {error:?}; using static value"
+            );
             emc::value(id)
         }
     };
@@ -68,7 +71,7 @@ pub(crate) fn item_at_slot(
         |_| true,
         page,
     );
-    if slot >= table::OUTPUT_FIRST && slot < table::OUTPUT_FIRST + table::MATTER_DISPLAY {
+    if (table::OUTPUT_FIRST..table::OUTPUT_FIRST + table::MATTER_DISPLAY).contains(&slot) {
         display.matter.get(slot - table::OUTPUT_FIRST).cloned()
     } else {
         display

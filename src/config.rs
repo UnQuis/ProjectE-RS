@@ -50,7 +50,9 @@ impl ConfigError {
             Self::InvalidNumber(value) => {
                 format!("covalence_loss must be a number in 0.1..=1.0, got {value:?}")
             }
-            Self::InvalidBool(value) => format!("covalence_rounding must be true/false, got {value:?}"),
+            Self::InvalidBool(value) => {
+                format!("covalence_rounding must be true/false, got {value:?}")
+            }
             Self::DuplicateKey(key) => format!("duplicate config key {key:?}"),
         }
     }
@@ -67,7 +69,9 @@ pub(crate) fn parse(text: &str) -> Result<Settings, ConfigError> {
         if line.is_empty() {
             continue;
         }
-        let (key, value) = line.split_once('=').ok_or(ConfigError::InvalidLine(index + 1))?;
+        let (key, value) = line
+            .split_once('=')
+            .ok_or(ConfigError::InvalidLine(index + 1))?;
         let key = key.trim();
         let value = value.trim();
         match key {
@@ -76,7 +80,9 @@ pub(crate) fn parse(text: &str) -> Result<Settings, ConfigError> {
                     return Err(ConfigError::DuplicateKey(key.to_owned()));
                 }
                 seen_loss = true;
-                let loss: f64 = value.parse().map_err(|_| ConfigError::InvalidNumber(value.to_owned()))?;
+                let loss: f64 = value
+                    .parse()
+                    .map_err(|_| ConfigError::InvalidNumber(value.to_owned()))?;
                 if !super::transaction::Covalence::new(loss, settings.rounding).is_some() {
                     return Err(ConfigError::InvalidNumber(value.to_owned()));
                 }
@@ -128,7 +134,9 @@ pub(crate) fn covalence() -> super::transaction::Covalence {
 
 /// For `Hooks::register_configs`.
 pub(crate) fn register(event: &mut RegisterConfigsEvent<'_>) {
-    event.configs.push(Config::new(MOD_ID, ConfigKind::Common, DEFAULT_TEXT));
+    event
+        .configs
+        .push(Config::new(MOD_ID, ConfigKind::Common, DEFAULT_TEXT));
 }
 
 fn apply(config: &mod_api::ConfigFile) {
@@ -165,7 +173,10 @@ mod tests {
         assert_eq!(parse("").unwrap(), Settings::default());
         assert_eq!(
             parse("covalence_loss = 0.5\n").unwrap(),
-            Settings { loss: 0.5, rounding: true }
+            Settings {
+                loss: 0.5,
+                rounding: true
+            }
         );
     }
 
@@ -174,35 +185,44 @@ mod tests {
         let text = "  # note\ncovalence_loss = 0.25 # inline\ncovalence_rounding = false\n";
         assert_eq!(
             parse(text).unwrap(),
-            Settings { loss: 0.25, rounding: false }
+            Settings {
+                loss: 0.25,
+                rounding: false
+            }
         );
     }
 
     #[test]
     fn values_outside_range_are_refused_not_clamped() {
         for value in ["0.0", "1.1", "abc", "-0.5", "NaN"] {
-            assert!(parse(&format!("covalence_loss = {value}")).is_err(), "{value}");
+            assert!(
+                parse(&format!("covalence_loss = {value}")).is_err(),
+                "{value}"
+            );
         }
         assert!(parse("covalence_rounding = yes").is_err());
     }
 
     #[test]
     fn unknown_and_duplicate_keys_are_refused() {
-        assert!(matches!(
-            parse("foo = 1"),
-            Err(ConfigError::UnknownKey(_))
-        ));
+        assert!(matches!(parse("foo = 1"), Err(ConfigError::UnknownKey(_))));
         assert!(matches!(
             parse("covalence_loss = 0.5\ncovalence_loss = 0.6"),
             Err(ConfigError::DuplicateKey(_))
         ));
-        assert!(matches!(parse("no equals sign"), Err(ConfigError::InvalidLine(1))));
+        assert!(matches!(
+            parse("no equals sign"),
+            Err(ConfigError::InvalidLine(1))
+        ));
     }
 
     #[test]
     fn the_live_covalence_is_the_one_used_for_prices() {
         let saved = current();
-        store(Settings { loss: 0.5, rounding: false });
+        store(Settings {
+            loss: 0.5,
+            rounding: false,
+        });
         assert!((covalence().loss() - 0.5).abs() < f64::EPSILON);
         assert_eq!(covalence().sell_value(10), Some(5));
         store(saved);

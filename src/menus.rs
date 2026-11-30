@@ -46,8 +46,14 @@ const FILES: &[(&str, &str)] = &[
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum MenuError {
-    Json { file: &'static str, message: String },
-    Schema { file: &'static str, message: &'static str },
+    Json {
+        file: &'static str,
+        message: String,
+    },
+    Schema {
+        file: &'static str,
+        message: &'static str,
+    },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -85,7 +91,9 @@ fn parse_file(file: &'static str, text: &str) -> Result<MenuSpec, MenuError> {
         .and_then(Value::as_array)
         .ok_or_else(|| schema("missing results array"))?
     {
-        let slot = entry.as_u64().ok_or_else(|| schema("invalid result slot"))?;
+        let slot = entry
+            .as_u64()
+            .ok_or_else(|| schema("invalid result slot"))?;
         if slot >= slots || !seen.insert(slot) {
             return Err(schema("result slot out of range or duplicated"));
         }

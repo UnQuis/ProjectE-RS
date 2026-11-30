@@ -35,7 +35,14 @@ pub(crate) fn menu_item(
 pub(crate) fn table_container() -> ModContainer {
     let inputs: Vec<usize> = (super::table::INPUT_FIRST..super::table::INPUT_LAST).collect();
     let outputs: Vec<usize> = (super::table::OUTPUT_FIRST..super::table::OUTPUT_LAST).collect();
-    let mut faces = [Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new()];
+    let mut faces = [
+        Vec::new(),
+        Vec::new(),
+        Vec::new(),
+        Vec::new(),
+        Vec::new(),
+        Vec::new(),
+    ];
     for face in &mut faces {
         *face = inputs.clone();
     }
@@ -110,7 +117,13 @@ pub(crate) fn draw(draw: &mut dyn DrawContext, state: &TableScreen, origin: [f32
     draw_controls(draw, &layout, state);
 
     let title = state.text(localization::KEY_TITLE);
-    let at = centred(draw, &layout, title, layout::PANEL_W / 2.0, Layout::title_y());
+    let at = centred(
+        draw,
+        &layout,
+        title,
+        layout::PANEL_W / 2.0,
+        Layout::title_y(),
+    );
     text(draw, title, at, TEXT, true);
     text(
         draw,
@@ -138,7 +151,11 @@ pub(crate) fn draw(draw: &mut dyn DrawContext, state: &TableScreen, origin: [f32
         draw,
         &notice,
         layout.point(Layout::notice_line()),
-        if state.notice.is_some() { TEXT } else { EMBLEM_GOLD_DIM },
+        if state.notice.is_some() {
+            TEXT
+        } else {
+            EMBLEM_GOLD_DIM
+        },
         false,
     );
 }
@@ -205,7 +222,11 @@ fn draw_browser(draw: &mut dyn DrawContext, layout: &Layout, state: &TableScreen
     outline(
         draw,
         field,
-        if state.typing { SEARCH_FOCUS } else { SLOT_FRAME },
+        if state.typing {
+            SEARCH_FOCUS
+        } else {
+            SLOT_FRAME
+        },
         layout.len(1.0),
     );
     let pad = layout.len(3.0);
@@ -218,7 +239,12 @@ fn draw_browser(draw: &mut dyn DrawContext, layout: &Layout, state: &TableScreen
             false,
         );
     } else {
-        let shown = fit_text(draw, layout, &state.browser.search, field[2] - pad * 2.0 - layout.len(2.0));
+        let shown = fit_text(
+            draw,
+            layout,
+            &state.browser.search,
+            field[2] - pad * 2.0 - layout.len(2.0),
+        );
         text(draw, &shown, [field[0] + pad, field[1] + pad], TEXT, false);
         if state.typing {
             let after = draw.text_width(&shown);
@@ -239,16 +265,41 @@ fn draw_browser(draw: &mut dyn DrawContext, layout: &Layout, state: &TableScreen
 fn draw_controls(draw: &mut dyn DrawContext, layout: &Layout, state: &TableScreen) {
     let items = browse_items(state);
     button(
-        draw, layout, state, Part::Sort, Control::Sort,
-        state.text(state.browser.sort.key()), false,
+        draw,
+        layout,
+        state,
+        Part::Sort,
+        Control::Sort,
+        state.text(state.browser.sort.key()),
+        false,
     );
     button(
-        draw, layout, state, Part::Filter, Control::Filter,
+        draw,
+        layout,
+        state,
+        Part::Filter,
+        Control::Filter,
         state.text(state.browser.filter.key()),
         state.browser.filter != super::state::Filter::All,
     );
-    button(draw, layout, state, Part::PagePrev, Control::PagePrev, "<", false);
-    button(draw, layout, state, Part::PageNext, Control::PageNext, ">", false);
+    button(
+        draw,
+        layout,
+        state,
+        Part::PagePrev,
+        Control::PagePrev,
+        "<",
+        false,
+    );
+    button(
+        draw,
+        layout,
+        state,
+        Part::PageNext,
+        Control::PageNext,
+        ">",
+        false,
+    );
 
     let rect = layout.at(Layout::control(Control::PageLabel));
     let label = state.page_label(&items);
@@ -281,10 +332,18 @@ fn button(
     outline(
         draw,
         rect,
-        if hovered || on { BORDER_LIGHT } else { SLOT_FRAME },
+        if hovered || on {
+            BORDER_LIGHT
+        } else {
+            SLOT_FRAME
+        },
         layout.len(1.0),
     );
-    let sink = if state.is_held(part) { layout.len(1.0) } else { 0.0 };
+    let sink = if state.is_held(part) {
+        layout.len(1.0)
+    } else {
+        0.0
+    };
     let at = centred_in(draw, rect, label, layout.len(1.0));
     text(
         draw,
@@ -318,10 +377,46 @@ fn draw_emblem(draw: &mut dyn DrawContext, layout: &Layout, state: &TableScreen)
         outline(draw, ring_rect, colour, unit);
     }
     let arm = rect[2] * 0.32;
-    fill(draw, [centre[0] - arm, centre[1] - unit * 1.5, arm * 2.0, unit * 3.0], EMBLEM_GOLD);
-    fill(draw, [centre[0] - unit * 1.5, centre[1] - arm, unit * 3.0, arm * 2.0], EMBLEM_GOLD);
-    fill(draw, [centre[0] - unit * 4.0, centre[1] - unit * 4.0, unit * 8.0, unit * 8.0], EMBLEM_INK);
-    fill(draw, [centre[0] - unit * 2.0, centre[1] - unit * 2.0, unit * 4.0, unit * 4.0], ring);
+    fill(
+        draw,
+        [
+            centre[0] - arm,
+            centre[1] - unit * 1.5,
+            arm * 2.0,
+            unit * 3.0,
+        ],
+        EMBLEM_GOLD,
+    );
+    fill(
+        draw,
+        [
+            centre[0] - unit * 1.5,
+            centre[1] - arm,
+            unit * 3.0,
+            arm * 2.0,
+        ],
+        EMBLEM_GOLD,
+    );
+    fill(
+        draw,
+        [
+            centre[0] - unit * 4.0,
+            centre[1] - unit * 4.0,
+            unit * 8.0,
+            unit * 8.0,
+        ],
+        EMBLEM_INK,
+    );
+    fill(
+        draw,
+        [
+            centre[0] - unit * 2.0,
+            centre[1] - unit * 2.0,
+            unit * 4.0,
+            unit * 4.0,
+        ],
+        ring,
+    );
     let stud = unit * 3.0;
     for (dx, dy) in [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
         let at = [
@@ -337,7 +432,13 @@ fn draw_emc(draw: &mut dyn DrawContext, layout: &Layout, state: &TableScreen) {
     fill(draw, bar, SECTION_LINE);
     fill(draw, [bar[0], bar[1], bar[2] * 0.2, bar[3]], ACCENT);
     outline(draw, bar, SLOT_FRAME, layout.len(1.0));
-    text(draw, state.text(localization::KEY_EMC), layout.point(Layout::emc_label()), TEXT_DIM, false);
+    text(
+        draw,
+        state.text(localization::KEY_EMC),
+        layout.point(Layout::emc_label()),
+        TEXT_DIM,
+        false,
+    );
     let value = localization::format_emc(1_000);
     let at = centred_in(draw, bar, &value, 0.0);
     text(draw, &value, at, PANEL_EDGE, false);
@@ -346,29 +447,51 @@ fn draw_emc(draw: &mut dyn DrawContext, layout: &Layout, state: &TableScreen) {
 fn draw_slots(draw: &mut dyn DrawContext, layout: &Layout, state: &TableScreen) {
     fill(draw, layout.at(Layout::slots_area()), SECTION);
     for index in 0..SLOT_COUNT {
-        let Some(rect) = Layout::slot(index) else { continue };
+        let Some(rect) = Layout::slot(index) else {
+            continue;
+        };
         let input = index < INPUT_SLOTS.len();
         let hovered = state.hit().is_some_and(|hit| hit.part == Part::Slot(index));
         let rect = layout.at(rect);
         slot_frame(draw, rect, hovered, layout.len(1.0));
         if input {
-            fill(draw, [rect[0] + 1.0, rect[1] + 1.0, rect[2] - 2.0, layout.len(2.0)], ACCENT);
+            fill(
+                draw,
+                [rect[0] + 1.0, rect[1] + 1.0, rect[2] - 2.0, layout.len(2.0)],
+                ACCENT,
+            );
         }
     }
 }
 
 fn draw_inventory_frames(draw: &mut dyn DrawContext, layout: &Layout) {
     for index in 0..36 {
-        let Some(rect) = Layout::inventory_slot(index) else { continue };
+        let Some(rect) = Layout::inventory_slot(index) else {
+            continue;
+        };
         slot_frame(draw, layout.at(rect), false, layout.len(1.0));
     }
 }
 
 fn slot_frame(draw: &mut dyn DrawContext, rect: Rect, hovered: bool, unit: f32) {
     fill(draw, rect, SLOT_FILL);
-    outline(draw, rect, if hovered { BORDER_LIGHT } else { SLOT_FRAME }, unit);
+    outline(
+        draw,
+        rect,
+        if hovered { BORDER_LIGHT } else { SLOT_FRAME },
+        unit,
+    );
     if hovered {
-        fill(draw, [rect[0] + unit, rect[1] + unit, rect[2] - unit * 2.0, rect[3] - unit * 2.0], 0x30_FF_FF_FF);
+        fill(
+            draw,
+            [
+                rect[0] + unit,
+                rect[1] + unit,
+                rect[2] - unit * 2.0,
+                rect[3] - unit * 2.0,
+            ],
+            0x30_FF_FF_FF,
+        );
     }
 }
 
@@ -384,9 +507,17 @@ fn outline(draw: &mut dyn DrawContext, rect: Rect, argb: u32, width: f32) {
         return;
     }
     fill(draw, [rect[0], rect[1], rect[2], width], argb);
-    fill(draw, [rect[0], rect[1] + rect[3] - width, rect[2], width], argb);
+    fill(
+        draw,
+        [rect[0], rect[1] + rect[3] - width, rect[2], width],
+        argb,
+    );
     fill(draw, [rect[0], rect[1], width, rect[3]], argb);
-    fill(draw, [rect[0] + rect[2] - width, rect[1], width, rect[3]], argb);
+    fill(
+        draw,
+        [rect[0] + rect[2] - width, rect[1], width, rect[3]],
+        argb,
+    );
 }
 
 fn fill(draw: &mut dyn DrawContext, rect: Rect, argb: u32) {
@@ -408,7 +539,10 @@ fn centred(draw: &mut dyn DrawContext, layout: &Layout, line: &str, x: f32, y: f
 
 fn centred_in(draw: &mut dyn DrawContext, rect: Rect, line: &str, pad: f32) -> [f32; 2] {
     let width = draw.text_width(line);
-    [rect[0] + (rect[2] - width) / 2.0, rect[1] + (rect[3] - 8.0) / 2.0 - pad]
+    [
+        rect[0] + (rect[2] - width) / 2.0,
+        rect[1] + (rect[3] - 8.0) / 2.0 - pad,
+    ]
 }
 
 fn grid_centre_x() -> f32 {
@@ -422,7 +556,12 @@ fn grid_centre_y() -> f32 {
 }
 
 fn expand(rect: Rect, by: f32) -> Rect {
-    [rect[0] - by, rect[1] - by, rect[2] + by * 2.0, rect[3] + by * 2.0]
+    [
+        rect[0] - by,
+        rect[1] - by,
+        rect[2] + by * 2.0,
+        rect[3] + by * 2.0,
+    ]
 }
 
 fn fit_text(draw: &mut dyn DrawContext, layout: &Layout, line: &str, width: f32) -> String {
@@ -444,8 +583,8 @@ fn fit_text(draw: &mut dyn DrawContext, layout: &Layout, line: &str, width: f32)
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ui::state::TableScreen;
     use crate::ui::localization::Language;
+    use crate::ui::state::TableScreen;
 
     fn screen() -> TableScreen {
         TableScreen::new(Language::English, [640.0, 360.0])
@@ -460,7 +599,11 @@ mod tests {
         assert_eq!(native.slots.len(), MENU_SLOTS);
         for index in 0..SLOT_COUNT {
             let rect = Layout::slot(index).expect("a shown slot");
-            assert_eq!(native.slots[index], Some([rect[0], rect[1]]), "slot {index}");
+            assert_eq!(
+                native.slots[index],
+                Some([rect[0], rect[1]]),
+                "slot {index}"
+            );
         }
     }
 
@@ -507,7 +650,9 @@ mod tests {
         let items = browse_items(&state);
         assert_eq!(
             items,
-            state.browser.visible(&crate::ui::state::PREVIEW_ITEMS, crate::emc::value)
+            state
+                .browser
+                .visible(&crate::ui::state::PREVIEW_ITEMS, crate::emc::value)
         );
         state.browser.filter = crate::ui::state::Filter::Tools;
         assert!(browse_items(&state).is_empty());

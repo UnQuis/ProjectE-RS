@@ -71,10 +71,7 @@ fn decode_emc_tag(tag: &Tag) -> Option<u64> {
 /// An unmapped item falls back to the static table; a load error or a value
 /// that is not a non-negative integer is an explicit error so the caller can
 /// warn and keep the static default deliberately rather than by accident.
-pub fn value_mapped(
-    host: &dyn mod_api::Host,
-    id: &str,
-) -> Result<u64, DataMapError> {
+pub fn value_mapped(host: &dyn mod_api::Host, id: &str) -> Result<u64, DataMapError> {
     match data_map_value(host, "minecraft:item", id, EMC_MAP_ID)? {
         Some(tag) => decode_emc_tag(&tag).ok_or(DataMapError::Undecodable),
         None => Ok(value(id)),
@@ -881,14 +878,20 @@ mod tests {
         assert!(is_learn_blacklisted("minecraft:diamond", &blacklist));
         assert!(!is_learn_blacklisted("minecraft:iron_ingot", &blacklist));
         assert!(!is_learn_blacklisted("diamond", &blacklist));
-        assert!(blacklist.is_empty() == false);
+        assert!(!blacklist.is_empty());
     }
 
     #[test]
     fn components_without_processors_leave_the_base_value() {
         let config = ComponentConfig::default();
-        assert_eq!(value_with_components(8192, &ItemComponents::default(), config), 8192);
-        assert_eq!(value_with_components(0, &ItemComponents::default(), config), 0);
+        assert_eq!(
+            value_with_components(8192, &ItemComponents::default(), config),
+            8192
+        );
+        assert_eq!(
+            value_with_components(0, &ItemComponents::default(), config),
+            0
+        );
     }
 
     #[test]
@@ -959,7 +962,10 @@ mod tests {
             enchantments: vec![("minecraft:sharpness".to_string(), 2, 2)],
             ..ItemComponents::default()
         };
-        assert_eq!(value_with_components(100, &components, ComponentConfig::default()), 100);
+        assert_eq!(
+            value_with_components(100, &components, ComponentConfig::default()),
+            100
+        );
 
         let enabled = ComponentConfig {
             enchantments_enabled: true,
@@ -1003,7 +1009,10 @@ mod tests {
             ..ItemComponents::default()
         };
         // remaining > maximum leaves the value untouched (not "damaged").
-        assert_eq!(value_with_components(u64::MAX, &components, ComponentConfig::default()), u64::MAX);
+        assert_eq!(
+            value_with_components(u64::MAX, &components, ComponentConfig::default()),
+            u64::MAX
+        );
     }
 
     #[test]
@@ -1026,7 +1035,10 @@ mod tests {
         ] {
             assert_eq!(canonical(block), 9 * canonical(item), "{item} -> {block}");
         }
-        assert_eq!(canonical("minecraft:glowstone"), 9 * canonical("minecraft:glowstone_dust"));
+        assert_eq!(
+            canonical("minecraft:glowstone"),
+            9 * canonical("minecraft:glowstone_dust")
+        );
     }
 
     #[test]

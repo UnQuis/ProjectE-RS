@@ -206,7 +206,9 @@ pub(crate) fn apply(
     redraw.resize(SIZE, None);
     redraw[BALANCE] = balance_stack(host, after_data.emc);
     redraw[KNOWN] = icon(host, KNOWN_ITEM).and_then(|mut stack| {
-        stack.set_count(count_shown(after_data.learned.len())).ok()?;
+        stack
+            .set_count(count_shown(after_data.learned.len()))
+            .ok()?;
         Some(stack)
     });
     let _ = host.menu_set_items(uuid, window, redraw);
@@ -231,14 +233,16 @@ fn count_shown(value: usize) -> u32 {
 pub(crate) fn report(host: &mut dyn ServerHost, uuid: u128, result: Deposited) {
     let line = match result {
         Deposited::Ok { emc, learned } => {
-            let known = data::get(host, uuid).map(|data| data.learned.len()).unwrap_or(0);
+            let known = data::get(host, uuid)
+                .map(|data| data.learned.len())
+                .unwrap_or(0);
             Text::literal(format!(
                 "§aDeposited §e+{emc} EMC§a; §e{learned}§a new item(s); §e{known}§a known."
             ))
         }
-        Deposited::Empty => Text::literal(
-            "§cPut items in the deposit slots first, then click the confirm slot.",
-        ),
+        Deposited::Empty => {
+            Text::literal("§cPut items in the deposit slots first, then click the confirm slot.")
+        }
         Deposited::Refused(message) => Text::literal(message),
         Deposited::NotApplied => Text::literal(
             "§cThe deposit did not go through, so nothing was taken and no EMC was credited. Your items are still in the slots.",

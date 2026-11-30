@@ -16,10 +16,24 @@
 /// Large EMC amounts use short-scale postfixes, as ProjectE's
 /// `TransmutationEMCFormatter` does above 10^12.
 const EMC_POSTFIXES: [&str; 18] = [
-    "", "Trillion", "Quadrillion", "Quintillion", "Sextillion", "Septillion",
-    "Octillion", "Nonillion", "Decillion", "Undecillion", "Duodecillion",
-    "Tredecillion", "Quattuordecillion", "Quindecillion", "Sexdecillion",
-    "Septendecillion", "Octodecillion", "Novemdecillion",
+    "",
+    "Trillion",
+    "Quadrillion",
+    "Quintillion",
+    "Sextillion",
+    "Septillion",
+    "Octillion",
+    "Nonillion",
+    "Decillion",
+    "Undecillion",
+    "Duodecillion",
+    "Tredecillion",
+    "Quattuordecillion",
+    "Quindecillion",
+    "Sexdecillion",
+    "Septendecillion",
+    "Octodecillion",
+    "Novemdecillion",
 ];
 
 /// Format an EMC balance for display. Below 10^12 the value uses narrow-space
@@ -32,7 +46,7 @@ pub(crate) fn format_emc(value: i64) -> String {
         let digits = value.to_string();
         let mut out = String::with_capacity(digits.len() + digits.len() / 3);
         for (index, ch) in digits.chars().enumerate() {
-            if index > 0 && (digits.len() - index) % 3 == 0 {
+            if index > 0 && (digits.len() - index).is_multiple_of(3) {
                 out.push('\u{202f}');
             }
             out.push(ch);
@@ -404,7 +418,10 @@ mod tests {
     fn large_balances_use_short_scale_postfixes() {
         assert_eq!(format_emc(0), "0");
         assert_eq!(format_emc(1_000), "1\u{202f}000");
-        assert_eq!(format_emc(999_999_999_999), "999\u{202f}999\u{202f}999\u{202f}999");
+        assert_eq!(
+            format_emc(999_999_999_999),
+            "999\u{202f}999\u{202f}999\u{202f}999"
+        );
         assert_eq!(format_emc(1_000_000_000_000), "1 Trillion");
         assert_eq!(format_emc(1_500_000_000_000), "1.5 Trillion");
         assert_eq!(format_emc(-1_500_000_000_000), "-1.5 Trillion");

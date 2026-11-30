@@ -8,9 +8,9 @@
 use std::sync::Arc;
 
 use mod_api::{
-    ClientHost, IPayloadContext, IPayloadHandler, KeyConflictContext,
+    ClientHost, HandlerThread, IPayloadContext, IPayloadHandler, KeyConflictContext,
     KeyRegistration, PayloadBytes, PayloadDeclaration, PayloadDirection, PayloadHandleError,
-    PayloadId, PayloadProtocol, HandlerThread, ServerHost,
+    PayloadId, PayloadProtocol, ServerHost,
 };
 
 use crate::charge;
@@ -65,16 +65,12 @@ pub(crate) fn decode_key_press(bytes: &PayloadBytes) -> Result<bool, PayloadHand
 }
 
 /// Client hook: send the charge press to the server once per key-down.
-pub(crate) fn on_mapping_press(
-    host: &mut dyn ClientHost,
-    mapping: &str,
-    pressed: bool,
-) -> bool {
+pub(crate) fn on_mapping_press(host: &mut dyn ClientHost, mapping: &str, pressed: bool) -> bool {
     if mapping != CHARGE_KEY_ID || !pressed {
         return false;
     }
-    let sneak = host.is_key_down("key.keyboard.left_shift")
-        || host.is_key_down("key.keyboard.right_shift");
+    let sneak =
+        host.is_key_down("key.keyboard.left_shift") || host.is_key_down("key.keyboard.right_shift");
     let result = host.send_payload_to_server(&key_payload_id(), encode_key_press(sneak));
     result.is_ok()
 }
@@ -91,7 +87,8 @@ pub(crate) fn apply_charge_press(
     let Some(index) = player.selected_slot(host) else {
         return false;
     };
-    let Some((slot, mut stack)) = slots.into_iter().find(|(slot, _)| *slot as usize == index) else {
+    let Some((slot, mut stack)) = slots.into_iter().find(|(slot, _)| *slot as usize == index)
+    else {
         return false;
     };
     let id = stack.item().id(host);
@@ -106,9 +103,7 @@ pub(crate) fn apply_charge_press(
     if stack.set(&charge::CHARGE, next).is_err() {
         return false;
     }
-    player
-        .set_inventory_slot(host, slot, Some(stack))
-        .is_ok()
+    player.set_inventory_slot(host, slot, Some(stack)).is_ok()
 }
 
 /// Server payload handler, registered by `lib.rs` in `Hooks::register`.

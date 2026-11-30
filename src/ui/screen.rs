@@ -12,8 +12,8 @@ use mod_api::{DrawContext, Flow, Screen, ScreenOpening, ScreenView};
 use super::atlas;
 use super::layout::Part;
 use super::localization::Language;
-use super::table::{BUTTON_PAGE_NEXT, BUTTON_PAGE_PREV};
 use super::state::{Response, TableScreen};
+use super::table::{BUTTON_PAGE_NEXT, BUTTON_PAGE_PREV};
 
 static STATE: Mutex<Option<TableScreen>> = Mutex::new(None);
 
@@ -84,12 +84,7 @@ pub(crate) fn screen_click(block: &str, at: [f32; 2]) -> Option<i32> {
     })
 }
 
-pub(crate) fn screen_tooltip(
-    block: &str,
-    _data: &[i32],
-    at: [f32; 2],
-    lines: &mut Vec<String>,
-) {
+pub(crate) fn screen_tooltip(block: &str, _data: &[i32], at: [f32; 2], lines: &mut Vec<String>) {
     if block != crate::recipes::TABLE {
         return;
     }
@@ -146,11 +141,7 @@ fn gui_size(view: &ScreenView<'_>) -> [f32; 2] {
     [view.rect[2].max(1.0), view.rect[3].max(1.0)]
 }
 
-pub(crate) fn mouse_pressed(
-    view: &ScreenView<'_>,
-    _button: i32,
-    _modifiers: u32,
-) -> Flow {
+pub(crate) fn mouse_pressed(view: &ScreenView<'_>, _button: i32, _modifiers: u32) -> Flow {
     if !is_table(view) {
         return Flow::Continue;
     }
@@ -167,11 +158,7 @@ pub(crate) fn mouse_pressed(
     if cancel { Flow::Cancel } else { Flow::Continue }
 }
 
-pub(crate) fn mouse_released(
-    view: &ScreenView<'_>,
-    _button: i32,
-    _modifiers: u32,
-) -> Flow {
+pub(crate) fn mouse_released(view: &ScreenView<'_>, _button: i32, _modifiers: u32) -> Flow {
     if !is_table(view) {
         return Flow::Continue;
     }
@@ -202,7 +189,11 @@ pub(crate) fn key_pressed(
         return Flow::Continue;
     }
     let handled = with_state(false, |state| state.key(key));
-    if handled { Flow::Cancel } else { Flow::Continue }
+    if handled {
+        Flow::Cancel
+    } else {
+        Flow::Continue
+    }
 }
 
 #[allow(dead_code)]
@@ -245,7 +236,9 @@ mod tests {
     static TEST_LOCK: Mutex<()> = Mutex::new(());
 
     fn serial() -> std::sync::MutexGuard<'static, ()> {
-        TEST_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+        TEST_LOCK
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
     #[test]
@@ -266,7 +259,10 @@ mod tests {
         let mut state = TableScreen::new(Language::English, [640.0, 360.0]);
         state.notice = Some(crate::ui::localization::KEY_NO_TRANSMUTATION);
         install(state);
-        assert_eq!(take_notice(), Some(crate::ui::localization::KEY_NO_TRANSMUTATION));
+        assert_eq!(
+            take_notice(),
+            Some(crate::ui::localization::KEY_NO_TRANSMUTATION)
+        );
         assert_eq!(take_notice(), None);
         reset();
     }

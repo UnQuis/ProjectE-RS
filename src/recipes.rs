@@ -443,11 +443,7 @@ pub(crate) const SHAPED: &[ShapedRecipe] = &[
     ShapedRecipe {
         name: "transmutation_tablet",
         pattern: ["DSD", "STS", "DSD"],
-        key: &[
-            ('D', DARK_MATTER_BLOCK),
-            ('S', STONE_BLOCK),
-            ('T', TABLE),
-        ],
+        key: &[('D', DARK_MATTER_BLOCK), ('S', STONE_BLOCK), ('T', TABLE)],
         result: TRANSMUTATION_TABLET,
         count: 1,
     },
@@ -697,21 +693,36 @@ pub(crate) const SHAPED: &[ShapedRecipe] = &[
     ShapedRecipe {
         name: "zero_ring",
         pattern: ["SBS", "MIM", "SBS"],
-        key: &[('S', SNOW_BLOCK), ('B', SNOWBALL), ('M', DARK_MATTER), ('I', IRON_BAND)],
+        key: &[
+            ('S', SNOW_BLOCK),
+            ('B', SNOWBALL),
+            ('M', DARK_MATTER),
+            ('I', IRON_BAND),
+        ],
         result: ZERO_RING,
         count: 1,
     },
     ShapedRecipe {
         name: "harvest_goddess_band",
         pattern: ["SFS", "DID", "SFS"],
-        key: &[('S', OAK_SAPLING), ('F', DANDELION), ('D', DARK_MATTER), ('I', IRON_BAND)],
+        key: &[
+            ('S', OAK_SAPLING),
+            ('F', DANDELION),
+            ('D', DARK_MATTER),
+            ('I', IRON_BAND),
+        ],
         result: HARVEST_GODDESS_BAND,
         count: 1,
     },
     ShapedRecipe {
         name: "ignition_ring",
         pattern: ["FMF", "DID", "FMF"],
-        key: &[('F', FLINT_AND_STEEL), ('D', DARK_MATTER), ('I', IRON_BAND), ('M', MOBIUS_FUEL)],
+        key: &[
+            ('F', FLINT_AND_STEEL),
+            ('D', DARK_MATTER),
+            ('I', IRON_BAND),
+            ('M', MOBIUS_FUEL),
+        ],
         result: IGNITION_RING,
         count: 1,
     },
@@ -725,7 +736,13 @@ pub(crate) const SHAPED: &[ShapedRecipe] = &[
     ShapedRecipe {
         name: "arcana_ring",
         pattern: ["ZIH", "SMM", "MMM"],
-        key: &[('Z', ZERO_RING), ('I', IGNITION_RING), ('H', HARVEST_GODDESS_BAND), ('S', SWIFTWOLF_RENDING_GALE), ('M', RED_MATTER)],
+        key: &[
+            ('Z', ZERO_RING),
+            ('I', IGNITION_RING),
+            ('H', HARVEST_GODDESS_BAND),
+            ('S', SWIFTWOLF_RENDING_GALE),
+            ('M', RED_MATTER),
+        ],
         result: ARCANA_RING,
         count: 1,
     },
@@ -760,7 +777,11 @@ pub(crate) const SHAPED: &[ShapedRecipe] = &[
     ShapedRecipe {
         name: "destruction_catalyst",
         pattern: ["NMN", "MFM", "NMN"],
-        key: &[('N', NOVA_CATALYST), ('M', MOBIUS_FUEL), ('F', FLINT_AND_STEEL)],
+        key: &[
+            ('N', NOVA_CATALYST),
+            ('M', MOBIUS_FUEL),
+            ('F', FLINT_AND_STEEL),
+        ],
         result: DESTRUCTION_CATALYST,
         count: 1,
     },
@@ -774,21 +795,35 @@ pub(crate) const SHAPED: &[ShapedRecipe] = &[
     ShapedRecipe {
         name: "catalytic_lens",
         pattern: ["MMM", "DMH", "MMM"],
-        key: &[('M', DARK_MATTER), ('D', DESTRUCTION_CATALYST), ('H', HYPERKINETIC_LENS)],
+        key: &[
+            ('M', DARK_MATTER),
+            ('D', DESTRUCTION_CATALYST),
+            ('H', HYPERKINETIC_LENS),
+        ],
         result: CATALYTIC_LENS,
         count: 1,
     },
     ShapedRecipe {
         name: "mercurial_eye",
         pattern: ["OBO", "BRB", "BDB"],
-        key: &[('O', OBSIDIAN), ('B', BRICKS), ('R', RED_MATTER), ('D', DIAMOND)],
+        key: &[
+            ('O', OBSIDIAN),
+            ('B', BRICKS),
+            ('R', RED_MATTER),
+            ('D', DIAMOND),
+        ],
         result: MERCURIAL_EYE,
         count: 1,
     },
     ShapedRecipe {
         name: "watch_of_flowing_time",
         pattern: ["DGD", "OCO", "DGD"],
-        key: &[('D', DARK_MATTER), ('G', GLOWSTONE), ('O', OBSIDIAN), ('C', CLOCK)],
+        key: &[
+            ('D', DARK_MATTER),
+            ('G', GLOWSTONE),
+            ('O', OBSIDIAN),
+            ('C', CLOCK),
+        ],
         result: WATCH_OF_FLOWING_TIME,
         count: 1,
     },
@@ -802,11 +837,14 @@ pub(crate) const SHAPED: &[ShapedRecipe] = &[
     ShapedRecipe {
         name: "red_matter_shield",
         pattern: ["PMP", "PSP", " P "],
-        key: &[('P', DARK_MATTER), ('M', RED_MATTER), ('S', DARK_MATTER_SHIELD)],
+        key: &[
+            ('P', DARK_MATTER),
+            ('M', RED_MATTER),
+            ('S', DARK_MATTER_SHIELD),
+        ],
         result: RED_MATTER_SHIELD,
         count: 1,
     },
-
     // Phase 3: tridents, archangel bow, books and infinite items.
     ShapedRecipe {
         name: "dark_matter_trident",
@@ -825,21 +863,36 @@ pub(crate) const SHAPED: &[ShapedRecipe] = &[
     ShapedRecipe {
         name: "red_matter_trident",
         pattern: ["MTM", " P ", " P "],
-        key: &[('M', RED_MATTER), ('P', DARK_MATTER), ('T', DARK_MATTER_TRIDENT)],
+        key: &[
+            ('M', RED_MATTER),
+            ('P', DARK_MATTER),
+            ('T', DARK_MATTER_TRIDENT),
+        ],
         result: RED_MATTER_TRIDENT,
         count: 1,
     },
     ShapedRecipe {
         name: "archangel_smite",
         pattern: ["BFB", "MIM", "BFB"],
-        key: &[('B', BOW), ('F', FEATHER), ('I', IRON_BAND), ('M', DARK_MATTER)],
+        key: &[
+            ('B', BOW),
+            ('F', FEATHER),
+            ('I', IRON_BAND),
+            ('M', DARK_MATTER),
+        ],
         result: ARCHANGEL_SMITE,
         count: 1,
     },
     ShapedRecipe {
         name: "basic_alchemical_book",
         pattern: ["HRH", "EBP", "HRH"],
-        key: &[('H', HIGH_COVALENCE_DUST), ('R', RED_MATTER), ('E', ENDER_PEARL), ('B', BOOK), ('P', STONE)],
+        key: &[
+            ('H', HIGH_COVALENCE_DUST),
+            ('R', RED_MATTER),
+            ('E', ENDER_PEARL),
+            ('B', BOOK),
+            ('P', STONE),
+        ],
         result: BASIC_ALCHEMICAL_BOOK,
         count: 1,
     },
@@ -861,112 +914,176 @@ pub(crate) const SHAPED: &[ShapedRecipe] = &[
     ShapedRecipe {
         name: "white_alchemical_bag",
         pattern: ["CCC", "WAW", "WWW"],
-        key: &[('C', HIGH_COVALENCE_DUST), ('W', WHITE_WOOL), ('A', ALCHEMICAL_CHEST)],
+        key: &[
+            ('C', HIGH_COVALENCE_DUST),
+            ('W', WHITE_WOOL),
+            ('A', ALCHEMICAL_CHEST),
+        ],
         result: WHITE_ALCHEMICAL_BAG,
         count: 1,
     },
     ShapedRecipe {
         name: "orange_alchemical_bag",
         pattern: ["CCC", "WAW", "WWW"],
-        key: &[('C', HIGH_COVALENCE_DUST), ('W', ORANGE_WOOL), ('A', ALCHEMICAL_CHEST)],
+        key: &[
+            ('C', HIGH_COVALENCE_DUST),
+            ('W', ORANGE_WOOL),
+            ('A', ALCHEMICAL_CHEST),
+        ],
         result: ORANGE_ALCHEMICAL_BAG,
         count: 1,
     },
     ShapedRecipe {
         name: "magenta_alchemical_bag",
         pattern: ["CCC", "WAW", "WWW"],
-        key: &[('C', HIGH_COVALENCE_DUST), ('W', MAGENTA_WOOL), ('A', ALCHEMICAL_CHEST)],
+        key: &[
+            ('C', HIGH_COVALENCE_DUST),
+            ('W', MAGENTA_WOOL),
+            ('A', ALCHEMICAL_CHEST),
+        ],
         result: MAGENTA_ALCHEMICAL_BAG,
         count: 1,
     },
     ShapedRecipe {
         name: "light_blue_alchemical_bag",
         pattern: ["CCC", "WAW", "WWW"],
-        key: &[('C', HIGH_COVALENCE_DUST), ('W', LIGHT_BLUE_WOOL), ('A', ALCHEMICAL_CHEST)],
+        key: &[
+            ('C', HIGH_COVALENCE_DUST),
+            ('W', LIGHT_BLUE_WOOL),
+            ('A', ALCHEMICAL_CHEST),
+        ],
         result: LIGHT_BLUE_ALCHEMICAL_BAG,
         count: 1,
     },
     ShapedRecipe {
         name: "yellow_alchemical_bag",
         pattern: ["CCC", "WAW", "WWW"],
-        key: &[('C', HIGH_COVALENCE_DUST), ('W', YELLOW_WOOL), ('A', ALCHEMICAL_CHEST)],
+        key: &[
+            ('C', HIGH_COVALENCE_DUST),
+            ('W', YELLOW_WOOL),
+            ('A', ALCHEMICAL_CHEST),
+        ],
         result: YELLOW_ALCHEMICAL_BAG,
         count: 1,
     },
     ShapedRecipe {
         name: "lime_alchemical_bag",
         pattern: ["CCC", "WAW", "WWW"],
-        key: &[('C', HIGH_COVALENCE_DUST), ('W', LIME_WOOL), ('A', ALCHEMICAL_CHEST)],
+        key: &[
+            ('C', HIGH_COVALENCE_DUST),
+            ('W', LIME_WOOL),
+            ('A', ALCHEMICAL_CHEST),
+        ],
         result: LIME_ALCHEMICAL_BAG,
         count: 1,
     },
     ShapedRecipe {
         name: "pink_alchemical_bag",
         pattern: ["CCC", "WAW", "WWW"],
-        key: &[('C', HIGH_COVALENCE_DUST), ('W', PINK_WOOL), ('A', ALCHEMICAL_CHEST)],
+        key: &[
+            ('C', HIGH_COVALENCE_DUST),
+            ('W', PINK_WOOL),
+            ('A', ALCHEMICAL_CHEST),
+        ],
         result: PINK_ALCHEMICAL_BAG,
         count: 1,
     },
     ShapedRecipe {
         name: "gray_alchemical_bag",
         pattern: ["CCC", "WAW", "WWW"],
-        key: &[('C', HIGH_COVALENCE_DUST), ('W', GRAY_WOOL), ('A', ALCHEMICAL_CHEST)],
+        key: &[
+            ('C', HIGH_COVALENCE_DUST),
+            ('W', GRAY_WOOL),
+            ('A', ALCHEMICAL_CHEST),
+        ],
         result: GRAY_ALCHEMICAL_BAG,
         count: 1,
     },
     ShapedRecipe {
         name: "light_gray_alchemical_bag",
         pattern: ["CCC", "WAW", "WWW"],
-        key: &[('C', HIGH_COVALENCE_DUST), ('W', LIGHT_GRAY_WOOL), ('A', ALCHEMICAL_CHEST)],
+        key: &[
+            ('C', HIGH_COVALENCE_DUST),
+            ('W', LIGHT_GRAY_WOOL),
+            ('A', ALCHEMICAL_CHEST),
+        ],
         result: LIGHT_GRAY_ALCHEMICAL_BAG,
         count: 1,
     },
     ShapedRecipe {
         name: "cyan_alchemical_bag",
         pattern: ["CCC", "WAW", "WWW"],
-        key: &[('C', HIGH_COVALENCE_DUST), ('W', CYAN_WOOL), ('A', ALCHEMICAL_CHEST)],
+        key: &[
+            ('C', HIGH_COVALENCE_DUST),
+            ('W', CYAN_WOOL),
+            ('A', ALCHEMICAL_CHEST),
+        ],
         result: CYAN_ALCHEMICAL_BAG,
         count: 1,
     },
     ShapedRecipe {
         name: "purple_alchemical_bag",
         pattern: ["CCC", "WAW", "WWW"],
-        key: &[('C', HIGH_COVALENCE_DUST), ('W', PURPLE_WOOL), ('A', ALCHEMICAL_CHEST)],
+        key: &[
+            ('C', HIGH_COVALENCE_DUST),
+            ('W', PURPLE_WOOL),
+            ('A', ALCHEMICAL_CHEST),
+        ],
         result: PURPLE_ALCHEMICAL_BAG,
         count: 1,
     },
     ShapedRecipe {
         name: "blue_alchemical_bag",
         pattern: ["CCC", "WAW", "WWW"],
-        key: &[('C', HIGH_COVALENCE_DUST), ('W', BLUE_WOOL), ('A', ALCHEMICAL_CHEST)],
+        key: &[
+            ('C', HIGH_COVALENCE_DUST),
+            ('W', BLUE_WOOL),
+            ('A', ALCHEMICAL_CHEST),
+        ],
         result: BLUE_ALCHEMICAL_BAG,
         count: 1,
     },
     ShapedRecipe {
         name: "brown_alchemical_bag",
         pattern: ["CCC", "WAW", "WWW"],
-        key: &[('C', HIGH_COVALENCE_DUST), ('W', BROWN_WOOL), ('A', ALCHEMICAL_CHEST)],
+        key: &[
+            ('C', HIGH_COVALENCE_DUST),
+            ('W', BROWN_WOOL),
+            ('A', ALCHEMICAL_CHEST),
+        ],
         result: BROWN_ALCHEMICAL_BAG,
         count: 1,
     },
     ShapedRecipe {
         name: "green_alchemical_bag",
         pattern: ["CCC", "WAW", "WWW"],
-        key: &[('C', HIGH_COVALENCE_DUST), ('W', GREEN_WOOL), ('A', ALCHEMICAL_CHEST)],
+        key: &[
+            ('C', HIGH_COVALENCE_DUST),
+            ('W', GREEN_WOOL),
+            ('A', ALCHEMICAL_CHEST),
+        ],
         result: GREEN_ALCHEMICAL_BAG,
         count: 1,
     },
     ShapedRecipe {
         name: "red_alchemical_bag",
         pattern: ["CCC", "WAW", "WWW"],
-        key: &[('C', HIGH_COVALENCE_DUST), ('W', RED_WOOL), ('A', ALCHEMICAL_CHEST)],
+        key: &[
+            ('C', HIGH_COVALENCE_DUST),
+            ('W', RED_WOOL),
+            ('A', ALCHEMICAL_CHEST),
+        ],
         result: RED_ALCHEMICAL_BAG,
         count: 1,
     },
     ShapedRecipe {
         name: "black_alchemical_bag",
         pattern: ["CCC", "WAW", "WWW"],
-        key: &[('C', HIGH_COVALENCE_DUST), ('W', BLACK_WOOL), ('A', ALCHEMICAL_CHEST)],
+        key: &[
+            ('C', HIGH_COVALENCE_DUST),
+            ('W', BLACK_WOOL),
+            ('A', ALCHEMICAL_CHEST),
+        ],
         result: BLACK_ALCHEMICAL_BAG,
         count: 1,
     },
@@ -981,14 +1098,25 @@ pub(crate) const SHAPED: &[ShapedRecipe] = &[
     ShapedRecipe {
         name: "rm_katar",
         pattern: ["123", "4RR", "RRR"],
-        key: &[('1', RM_SHEARS), ('2', RM_AXE), ('3', RM_SWORD), ('4', RM_HOE), ('R', RED_MATTER)],
+        key: &[
+            ('1', RM_SHEARS),
+            ('2', RM_AXE),
+            ('3', RM_SWORD),
+            ('4', RM_HOE),
+            ('R', RED_MATTER),
+        ],
         result: RM_KATAR,
         count: 1,
     },
     ShapedRecipe {
         name: "rm_morning_star",
         pattern: ["123", "RRR", "RRR"],
-        key: &[('1', RM_HAMMER), ('2', RM_PICK), ('3', RM_SHOVEL), ('R', RED_MATTER)],
+        key: &[
+            ('1', RM_HAMMER),
+            ('2', RM_PICK),
+            ('3', RM_SHOVEL),
+            ('R', RED_MATTER),
+        ],
         result: RM_MORNING_STAR,
         count: 1,
     },
@@ -999,13 +1127,23 @@ pub(crate) const SHAPELESS: &[ShapelessRecipe] = &[
     // Gem armour fuses Red Matter gear with relics and a Klein Star Omega.
     ShapelessRecipe {
         name: "gem_boots",
-        ingredients: &[RM_BOOTS, SWIFTWOLF_RENDING_GALE, SWIFTWOLF_RENDING_GALE, KLEIN_STAR_OMEGA],
+        ingredients: &[
+            RM_BOOTS,
+            SWIFTWOLF_RENDING_GALE,
+            SWIFTWOLF_RENDING_GALE,
+            KLEIN_STAR_OMEGA,
+        ],
         result: GEM_BOOTS,
         count: 1,
     },
     ShapelessRecipe {
         name: "gem_chestplate",
-        ingredients: &[RM_CHESTPLATE, VOLCANITE_AMULET, BODY_STONE, KLEIN_STAR_OMEGA],
+        ingredients: &[
+            RM_CHESTPLATE,
+            VOLCANITE_AMULET,
+            BODY_STONE,
+            KLEIN_STAR_OMEGA,
+        ],
         result: GEM_CHESTPLATE,
         count: 1,
     },
@@ -1017,105 +1155,205 @@ pub(crate) const SHAPELESS: &[ShapelessRecipe] = &[
     },
     ShapelessRecipe {
         name: "gem_leggings",
-        ingredients: &[RM_LEGGINGS, BLACK_HOLE_BAND, WATCH_OF_FLOWING_TIME, KLEIN_STAR_OMEGA],
+        ingredients: &[
+            RM_LEGGINGS,
+            BLACK_HOLE_BAND,
+            WATCH_OF_FLOWING_TIME,
+            KLEIN_STAR_OMEGA,
+        ],
         result: GEM_LEGGINGS,
         count: 1,
     },
     // Expansion star chains and higher alchemical books.
     ShapelessRecipe {
         name: "magnum_star_zwei",
-        ingredients: &[MAGNUM_STAR_EIN, MAGNUM_STAR_EIN, MAGNUM_STAR_EIN, MAGNUM_STAR_EIN],
+        ingredients: &[
+            MAGNUM_STAR_EIN,
+            MAGNUM_STAR_EIN,
+            MAGNUM_STAR_EIN,
+            MAGNUM_STAR_EIN,
+        ],
         result: MAGNUM_STAR_ZWEI,
         count: 1,
     },
     ShapelessRecipe {
         name: "magnum_star_drei",
-        ingredients: &[MAGNUM_STAR_ZWEI, MAGNUM_STAR_ZWEI, MAGNUM_STAR_ZWEI, MAGNUM_STAR_ZWEI],
+        ingredients: &[
+            MAGNUM_STAR_ZWEI,
+            MAGNUM_STAR_ZWEI,
+            MAGNUM_STAR_ZWEI,
+            MAGNUM_STAR_ZWEI,
+        ],
         result: MAGNUM_STAR_DREI,
         count: 1,
     },
     ShapelessRecipe {
         name: "magnum_star_vier",
-        ingredients: &[MAGNUM_STAR_DREI, MAGNUM_STAR_DREI, MAGNUM_STAR_DREI, MAGNUM_STAR_DREI],
+        ingredients: &[
+            MAGNUM_STAR_DREI,
+            MAGNUM_STAR_DREI,
+            MAGNUM_STAR_DREI,
+            MAGNUM_STAR_DREI,
+        ],
         result: MAGNUM_STAR_VIER,
         count: 1,
     },
     ShapelessRecipe {
         name: "magnum_star_sphere",
-        ingredients: &[MAGNUM_STAR_VIER, MAGNUM_STAR_VIER, MAGNUM_STAR_VIER, MAGNUM_STAR_VIER],
+        ingredients: &[
+            MAGNUM_STAR_VIER,
+            MAGNUM_STAR_VIER,
+            MAGNUM_STAR_VIER,
+            MAGNUM_STAR_VIER,
+        ],
         result: MAGNUM_STAR_SPHERE,
         count: 1,
     },
     ShapelessRecipe {
         name: "magnum_star_omega",
-        ingredients: &[MAGNUM_STAR_SPHERE, MAGNUM_STAR_SPHERE, MAGNUM_STAR_SPHERE, MAGNUM_STAR_SPHERE],
+        ingredients: &[
+            MAGNUM_STAR_SPHERE,
+            MAGNUM_STAR_SPHERE,
+            MAGNUM_STAR_SPHERE,
+            MAGNUM_STAR_SPHERE,
+        ],
         result: MAGNUM_STAR_OMEGA,
         count: 1,
     },
     ShapelessRecipe {
         name: "magnum_star_ein",
-        ingredients: &[KLEIN_STAR_OMEGA, KLEIN_STAR_OMEGA, KLEIN_STAR_OMEGA, KLEIN_STAR_OMEGA],
+        ingredients: &[
+            KLEIN_STAR_OMEGA,
+            KLEIN_STAR_OMEGA,
+            KLEIN_STAR_OMEGA,
+            KLEIN_STAR_OMEGA,
+        ],
         result: MAGNUM_STAR_EIN,
         count: 1,
     },
     ShapelessRecipe {
         name: "colossal_star_zwei",
-        ingredients: &[COLOSSAL_STAR_EIN, COLOSSAL_STAR_EIN, COLOSSAL_STAR_EIN, COLOSSAL_STAR_EIN],
+        ingredients: &[
+            COLOSSAL_STAR_EIN,
+            COLOSSAL_STAR_EIN,
+            COLOSSAL_STAR_EIN,
+            COLOSSAL_STAR_EIN,
+        ],
         result: COLOSSAL_STAR_ZWEI,
         count: 1,
     },
     ShapelessRecipe {
         name: "colossal_star_drei",
-        ingredients: &[COLOSSAL_STAR_ZWEI, COLOSSAL_STAR_ZWEI, COLOSSAL_STAR_ZWEI, COLOSSAL_STAR_ZWEI],
+        ingredients: &[
+            COLOSSAL_STAR_ZWEI,
+            COLOSSAL_STAR_ZWEI,
+            COLOSSAL_STAR_ZWEI,
+            COLOSSAL_STAR_ZWEI,
+        ],
         result: COLOSSAL_STAR_DREI,
         count: 1,
     },
     ShapelessRecipe {
         name: "colossal_star_vier",
-        ingredients: &[COLOSSAL_STAR_DREI, COLOSSAL_STAR_DREI, COLOSSAL_STAR_DREI, COLOSSAL_STAR_DREI],
+        ingredients: &[
+            COLOSSAL_STAR_DREI,
+            COLOSSAL_STAR_DREI,
+            COLOSSAL_STAR_DREI,
+            COLOSSAL_STAR_DREI,
+        ],
         result: COLOSSAL_STAR_VIER,
         count: 1,
     },
     ShapelessRecipe {
         name: "colossal_star_sphere",
-        ingredients: &[COLOSSAL_STAR_VIER, COLOSSAL_STAR_VIER, COLOSSAL_STAR_VIER, COLOSSAL_STAR_VIER],
+        ingredients: &[
+            COLOSSAL_STAR_VIER,
+            COLOSSAL_STAR_VIER,
+            COLOSSAL_STAR_VIER,
+            COLOSSAL_STAR_VIER,
+        ],
         result: COLOSSAL_STAR_SPHERE,
         count: 1,
     },
     ShapelessRecipe {
         name: "colossal_star_omega",
-        ingredients: &[COLOSSAL_STAR_SPHERE, COLOSSAL_STAR_SPHERE, COLOSSAL_STAR_SPHERE, COLOSSAL_STAR_SPHERE],
+        ingredients: &[
+            COLOSSAL_STAR_SPHERE,
+            COLOSSAL_STAR_SPHERE,
+            COLOSSAL_STAR_SPHERE,
+            COLOSSAL_STAR_SPHERE,
+        ],
         result: COLOSSAL_STAR_OMEGA,
         count: 1,
     },
     ShapelessRecipe {
         name: "colossal_star_ein",
-        ingredients: &[MAGNUM_STAR_OMEGA, MAGNUM_STAR_OMEGA, MAGNUM_STAR_OMEGA, MAGNUM_STAR_OMEGA],
+        ingredients: &[
+            MAGNUM_STAR_OMEGA,
+            MAGNUM_STAR_OMEGA,
+            MAGNUM_STAR_OMEGA,
+            MAGNUM_STAR_OMEGA,
+        ],
         result: COLOSSAL_STAR_EIN,
         count: 1,
     },
     ShapelessRecipe {
         name: "final_star_shard",
-        ingredients: &[NETHER_STAR, COLOSSAL_STAR_OMEGA, COLOSSAL_STAR_OMEGA, COLOSSAL_STAR_OMEGA, COLOSSAL_STAR_OMEGA, COLOSSAL_STAR_OMEGA, COLOSSAL_STAR_OMEGA, COLOSSAL_STAR_OMEGA, COLOSSAL_STAR_OMEGA],
+        ingredients: &[
+            NETHER_STAR,
+            COLOSSAL_STAR_OMEGA,
+            COLOSSAL_STAR_OMEGA,
+            COLOSSAL_STAR_OMEGA,
+            COLOSSAL_STAR_OMEGA,
+            COLOSSAL_STAR_OMEGA,
+            COLOSSAL_STAR_OMEGA,
+            COLOSSAL_STAR_OMEGA,
+            COLOSSAL_STAR_OMEGA,
+        ],
         result: FINAL_STAR_SHARD,
         count: 1,
     },
     ShapelessRecipe {
         name: "advanced_alchemical_book",
-        ingredients: &[BASIC_ALCHEMICAL_BOOK, MAGNUM_STAR_EIN, MAGNUM_STAR_EIN, MAGNUM_STAR_EIN, MAGNUM_STAR_EIN, MAGNUM_STAR_OMEGA, MAGNUM_STAR_OMEGA, MAGNUM_STAR_OMEGA, MAGNUM_STAR_OMEGA],
+        ingredients: &[
+            BASIC_ALCHEMICAL_BOOK,
+            MAGNUM_STAR_EIN,
+            MAGNUM_STAR_EIN,
+            MAGNUM_STAR_EIN,
+            MAGNUM_STAR_EIN,
+            MAGNUM_STAR_OMEGA,
+            MAGNUM_STAR_OMEGA,
+            MAGNUM_STAR_OMEGA,
+            MAGNUM_STAR_OMEGA,
+        ],
         result: ADVANCED_ALCHEMICAL_BOOK,
         count: 1,
     },
     ShapelessRecipe {
         name: "master_alchemical_book",
-        ingredients: &[ADVANCED_ALCHEMICAL_BOOK, COLOSSAL_STAR_EIN, COLOSSAL_STAR_EIN, COLOSSAL_STAR_EIN, COLOSSAL_STAR_EIN, COLOSSAL_STAR_OMEGA, COLOSSAL_STAR_OMEGA, COLOSSAL_STAR_OMEGA, COLOSSAL_STAR_OMEGA],
+        ingredients: &[
+            ADVANCED_ALCHEMICAL_BOOK,
+            COLOSSAL_STAR_EIN,
+            COLOSSAL_STAR_EIN,
+            COLOSSAL_STAR_EIN,
+            COLOSSAL_STAR_EIN,
+            COLOSSAL_STAR_OMEGA,
+            COLOSSAL_STAR_OMEGA,
+            COLOSSAL_STAR_OMEGA,
+            COLOSSAL_STAR_OMEGA,
+        ],
         result: MASTER_ALCHEMICAL_BOOK,
         count: 1,
     },
     // Void Ring: Black Hole Band + Gem of Eternal Density + two Red Matter.
     ShapelessRecipe {
         name: "void_ring",
-        ingredients: &[BLACK_HOLE_BAND, GEM_OF_ETERNAL_DENSITY, RED_MATTER, RED_MATTER],
+        ingredients: &[
+            BLACK_HOLE_BAND,
+            GEM_OF_ETERNAL_DENSITY,
+            RED_MATTER,
+            RED_MATTER,
+        ],
         result: VOID_RING,
         count: 1,
     },
@@ -1131,8 +1369,15 @@ pub(crate) const SHAPELESS: &[ShapelessRecipe] = &[
     ShapelessRecipe {
         name: "low_covalence_dust",
         ingredients: &[
-            CHARCOAL, COBBLESTONE, COBBLESTONE, COBBLESTONE, COBBLESTONE, COBBLESTONE,
-            COBBLESTONE, COBBLESTONE, COBBLESTONE,
+            CHARCOAL,
+            COBBLESTONE,
+            COBBLESTONE,
+            COBBLESTONE,
+            COBBLESTONE,
+            COBBLESTONE,
+            COBBLESTONE,
+            COBBLESTONE,
+            COBBLESTONE,
         ],
         result: LOW_COVALENCE_DUST,
         count: 40,
@@ -1469,10 +1714,7 @@ fn shapeless_matches(ingredients: &[&str], cells: &[Option<&str>; 9]) -> bool {
 
 fn catalyst_refund(recipe_name: &str, ingredients: &[&str]) -> u32 {
     if CATALYST_RECIPES.contains(&recipe_name) {
-        ingredients
-            .iter()
-            .filter(|id| **id == STONE)
-            .count() as u32
+        ingredients.iter().filter(|id| **id == STONE).count() as u32
     } else {
         0
     }
@@ -1491,7 +1733,13 @@ pub fn match_grid(items: &[Option<&str>]) -> Option<RecipeMatch> {
             .pattern
             .iter()
             .flat_map(|row| row.chars())
-            .filter_map(|letter| recipe.key.iter().find(|(key, _)| *key == letter).map(|(_, id)| *id))
+            .filter_map(|letter| {
+                recipe
+                    .key
+                    .iter()
+                    .find(|(key, _)| *key == letter)
+                    .map(|(_, id)| *id)
+            })
             .collect();
         if shaped_matches(&recipe.pattern, recipe.key, &cells) {
             return Some(RecipeMatch {
@@ -1771,11 +2019,10 @@ mod tests {
                 // Four charcoal make one coal; this one ends in `_to_coal`
                 // but pays out a single item, unlike the fuel tiers.
                 "recipe/projecte:stone_charcoal_to_coal" => 1,
-                key
-                    if key.ends_with("_deconstruct")
-                        || key.ends_with("_to_coal")
-                        || key.ends_with("_to_alchemical_coal")
-                        || key.ends_with("_to_mobius_fuel") =>
+                key if key.ends_with("_deconstruct")
+                    || key.ends_with("_to_coal")
+                    || key.ends_with("_to_alchemical_coal")
+                    || key.ends_with("_to_mobius_fuel") =>
                 {
                     4
                 }
@@ -1846,10 +2093,7 @@ mod tests {
             .find(|recipe| recipe.name == "condenser_mk1")
             .expect("Energy Condenser recipe");
         assert_eq!(condenser.result, ENERGY_CONDENSER);
-        assert_eq!(
-            shaped_cost(condenser),
-            crate::emc::value(ENERGY_CONDENSER)
-        );
+        assert_eq!(shaped_cost(condenser), crate::emc::value(ENERGY_CONDENSER));
         assert_eq!(shaped_cost(condenser), 41_976);
     }
 
@@ -1868,7 +2112,11 @@ mod tests {
                 .sum();
             // ProjectE truncates a fractional per-dust value rather than
             // rounding it up into a profitable recipe.
-            assert_eq!(crate::emc::value(recipe.result), cost / recipe.count as u64, "{name}");
+            assert_eq!(
+                crate::emc::value(recipe.result),
+                cost / recipe.count as u64,
+                "{name}"
+            );
         }
     }
 
@@ -2156,7 +2404,11 @@ mod tests {
                 .find(|recipe| recipe.name == name)
                 .unwrap_or_else(|| panic!("{name} is missing"));
             assert_eq!(recipe.result, const_for(name), "{name}");
-            assert_eq!(shaped_cost(recipe), crate::emc::value(recipe.result), "{name}");
+            assert_eq!(
+                shaped_cost(recipe),
+                crate::emc::value(recipe.result),
+                "{name}"
+            );
         }
     }
 
@@ -2184,13 +2436,23 @@ mod tests {
             ("dark_matter_shield", DARK_MATTER_SHIELD),
             ("red_matter_shield", RED_MATTER_SHIELD),
         ] {
-            let recipe = SHAPED.iter().find(|r| r.name == name).unwrap_or_else(|| panic!("{name}"));
+            let recipe = SHAPED
+                .iter()
+                .find(|r| r.name == name)
+                .unwrap_or_else(|| panic!("{name}"));
             assert_eq!(recipe.result, result, "{name}");
             assert_eq!(shaped_cost(recipe), crate::emc::value(result), "{name}");
         }
         for (name, result) in [("void_ring", VOID_RING), ("life_stone", LIFE_STONE)] {
-            let recipe = SHAPELESS.iter().find(|r| r.name == name).unwrap_or_else(|| panic!("{name}"));
-            let cost: u64 = recipe.ingredients.iter().map(|id| crate::emc::value(id)).sum();
+            let recipe = SHAPELESS
+                .iter()
+                .find(|r| r.name == name)
+                .unwrap_or_else(|| panic!("{name}"));
+            let cost: u64 = recipe
+                .ingredients
+                .iter()
+                .map(|id| crate::emc::value(id))
+                .sum();
             assert_eq!(recipe.result, result, "{name}");
             assert_eq!(cost, crate::emc::value(result), "{name}");
         }
@@ -2198,32 +2460,64 @@ mod tests {
 
     #[test]
     fn phase_three_recipes_are_emc_neutral() {
-        let r = SHAPED.iter().find(|r| r.name == "dark_matter_trident").unwrap();
+        let r = SHAPED
+            .iter()
+            .find(|r| r.name == "dark_matter_trident")
+            .unwrap();
         assert_eq!(r.result, DARK_MATTER_TRIDENT, "dark_matter_trident");
-        assert_eq!(shaped_cost(r), crate::emc::value(r.result), "dark_matter_trident");
+        assert_eq!(
+            shaped_cost(r),
+            crate::emc::value(r.result),
+            "dark_matter_trident"
+        );
         let r = SHAPED.iter().find(|r| r.name == "rm_leggings").unwrap();
         assert_eq!(r.result, RM_LEGGINGS, "rm_leggings");
         assert_eq!(shaped_cost(r), crate::emc::value(r.result), "rm_leggings");
-        let r = SHAPED.iter().find(|r| r.name == "red_matter_trident").unwrap();
+        let r = SHAPED
+            .iter()
+            .find(|r| r.name == "red_matter_trident")
+            .unwrap();
         assert_eq!(r.result, RED_MATTER_TRIDENT, "red_matter_trident");
-        assert_eq!(shaped_cost(r), crate::emc::value(r.result), "red_matter_trident");
+        assert_eq!(
+            shaped_cost(r),
+            crate::emc::value(r.result),
+            "red_matter_trident"
+        );
         let r = SHAPED.iter().find(|r| r.name == "archangel_smite").unwrap();
         assert_eq!(r.result, ARCHANGEL_SMITE, "archangel_smite");
-        assert_eq!(shaped_cost(r), crate::emc::value(r.result), "archangel_smite");
-        let r = SHAPED.iter().find(|r| r.name == "basic_alchemical_book").unwrap();
+        assert_eq!(
+            shaped_cost(r),
+            crate::emc::value(r.result),
+            "archangel_smite"
+        );
+        let r = SHAPED
+            .iter()
+            .find(|r| r.name == "basic_alchemical_book")
+            .unwrap();
         assert_eq!(r.result, BASIC_ALCHEMICAL_BOOK, "basic_alchemical_book");
-        assert_eq!(shaped_cost(r), crate::emc::value(r.result), "basic_alchemical_book");
+        assert_eq!(
+            shaped_cost(r),
+            crate::emc::value(r.result),
+            "basic_alchemical_book"
+        );
         let r = SHAPED.iter().find(|r| r.name == "infinite_fuel").unwrap();
         assert_eq!(r.result, INFINITE_FUEL, "infinite_fuel");
         assert_eq!(shaped_cost(r), crate::emc::value(r.result), "infinite_fuel");
         let r = SHAPED.iter().find(|r| r.name == "infinite_steak").unwrap();
         assert_eq!(r.result, INFINITE_STEAK, "infinite_steak");
-        assert_eq!(shaped_cost(r), crate::emc::value(r.result), "infinite_steak");
+        assert_eq!(
+            shaped_cost(r),
+            crate::emc::value(r.result),
+            "infinite_steak"
+        );
         let r = SHAPELESS.iter().find(|r| r.name == "gem_boots").unwrap();
         assert_eq!(r.result, GEM_BOOTS, "gem_boots");
         let cost: u64 = r.ingredients.iter().map(|id| crate::emc::value(id)).sum();
         assert_eq!(cost, crate::emc::value(r.result), "gem_boots");
-        let r = SHAPELESS.iter().find(|r| r.name == "gem_chestplate").unwrap();
+        let r = SHAPELESS
+            .iter()
+            .find(|r| r.name == "gem_chestplate")
+            .unwrap();
         assert_eq!(r.result, GEM_CHESTPLATE, "gem_chestplate");
         let cost: u64 = r.ingredients.iter().map(|id| crate::emc::value(id)).sum();
         assert_eq!(cost, crate::emc::value(r.result), "gem_chestplate");
@@ -2256,12 +2550,32 @@ mod tests {
             "advanced_alchemical_book",
             "master_alchemical_book",
         ] {
-            let r = SHAPELESS.iter().find(|r| r.name == name).unwrap_or_else(|| panic!("{name}"));
+            let r = SHAPELESS
+                .iter()
+                .find(|r| r.name == name)
+                .unwrap_or_else(|| panic!("{name}"));
             assert_eq!(r.result, format!("projecte:{name}").leak(), "{name}");
             let cost: u64 = r.ingredients.iter().map(|id| crate::emc::value(id)).sum();
             assert_eq!(cost, crate::emc::value(r.result), "{name}");
         }
-        for color in ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"] {
+        for color in [
+            "white",
+            "orange",
+            "magenta",
+            "light_blue",
+            "yellow",
+            "lime",
+            "pink",
+            "gray",
+            "light_gray",
+            "cyan",
+            "purple",
+            "blue",
+            "brown",
+            "green",
+            "red",
+            "black",
+        ] {
             let name = format!("{color}_alchemical_bag");
             let r = SHAPED.iter().find(|r| r.name == name).unwrap();
             assert_eq!(shaped_cost(r), crate::emc::value(r.result), "{name}");
@@ -2272,36 +2586,105 @@ mod tests {
     fn match_grid_handles_shaped_shapeless_and_catalysts() {
         // Philosopher's Stone checkered ring.
         let stone = [
-            Some(REDSTONE), Some(GLOWSTONE_DUST), Some(REDSTONE),
-            Some(GLOWSTONE_DUST), Some(DIAMOND), Some(GLOWSTONE_DUST),
-            Some(REDSTONE), Some(GLOWSTONE_DUST), Some(REDSTONE),
+            Some(REDSTONE),
+            Some(GLOWSTONE_DUST),
+            Some(REDSTONE),
+            Some(GLOWSTONE_DUST),
+            Some(DIAMOND),
+            Some(GLOWSTONE_DUST),
+            Some(REDSTONE),
+            Some(GLOWSTONE_DUST),
+            Some(REDSTONE),
         ];
-        assert_eq!(match_grid(&stone), Some(RecipeMatch { result: STONE, count: 1, stone_refund: 0 }));
+        assert_eq!(
+            match_grid(&stone),
+            Some(RecipeMatch {
+                result: STONE,
+                count: 1,
+                stone_refund: 0
+            })
+        );
 
         // Transmutation Table uses the stone as a catalyst.
         let table = [
-            Some(OBSIDIAN), Some(STONE_BLOCK), Some(OBSIDIAN),
-            Some(STONE_BLOCK), Some(STONE), Some(STONE_BLOCK),
-            Some(OBSIDIAN), Some(STONE_BLOCK), Some(OBSIDIAN),
+            Some(OBSIDIAN),
+            Some(STONE_BLOCK),
+            Some(OBSIDIAN),
+            Some(STONE_BLOCK),
+            Some(STONE),
+            Some(STONE_BLOCK),
+            Some(OBSIDIAN),
+            Some(STONE_BLOCK),
+            Some(OBSIDIAN),
         ];
-        assert_eq!(match_grid(&table), Some(RecipeMatch { result: TABLE, count: 1, stone_refund: 1 }));
+        assert_eq!(
+            match_grid(&table),
+            Some(RecipeMatch {
+                result: TABLE,
+                count: 1,
+                stone_refund: 1
+            })
+        );
 
         assert_eq!(match_grid(&[]), None);
         assert_eq!(match_grid(&[Some("minecraft:unknown"); 9]), None);
 
         // Shapeless fuel upgrade: the stone is also a catalyst.
-        let coal = [Some(COAL), Some(COAL), Some(COAL), Some(COAL), Some(STONE), None, None, None, None];
-        assert_eq!(match_grid(&coal), Some(RecipeMatch { result: ALCHEMICAL_COAL, count: 1, stone_refund: 1 }));
-        let shuffled = [Some(STONE), Some(COAL), None, Some(COAL), None, Some(COAL), Some(COAL), None, None];
-        assert_eq!(match_grid(&shuffled).map(|m| m.result), Some(ALCHEMICAL_COAL));
+        let coal = [
+            Some(COAL),
+            Some(COAL),
+            Some(COAL),
+            Some(COAL),
+            Some(STONE),
+            None,
+            None,
+            None,
+            None,
+        ];
+        assert_eq!(
+            match_grid(&coal),
+            Some(RecipeMatch {
+                result: ALCHEMICAL_COAL,
+                count: 1,
+                stone_refund: 1
+            })
+        );
+        let shuffled = [
+            Some(STONE),
+            Some(COAL),
+            None,
+            Some(COAL),
+            None,
+            Some(COAL),
+            Some(COAL),
+            None,
+            None,
+        ];
+        assert_eq!(
+            match_grid(&shuffled).map(|m| m.result),
+            Some(ALCHEMICAL_COAL)
+        );
 
         // 2x2 matter block pack in the corner of a 3x3 grid.
         let block = [
-            Some(DARK_MATTER), Some(DARK_MATTER), None,
-            Some(DARK_MATTER), Some(DARK_MATTER), None,
-            None, None, None,
+            Some(DARK_MATTER),
+            Some(DARK_MATTER),
+            None,
+            Some(DARK_MATTER),
+            Some(DARK_MATTER),
+            None,
+            None,
+            None,
+            None,
         ];
-        assert_eq!(match_grid(&block), Some(RecipeMatch { result: DARK_MATTER_BLOCK, count: 1, stone_refund: 0 }));
+        assert_eq!(
+            match_grid(&block),
+            Some(RecipeMatch {
+                result: DARK_MATTER_BLOCK,
+                count: 1,
+                stone_refund: 0
+            })
+        );
     }
 
     #[test]
@@ -2312,5 +2695,4 @@ mod tests {
             assert_eq!(shaped_cost(r), crate::emc::value(r.result), "{name}");
         }
     }
-
 }

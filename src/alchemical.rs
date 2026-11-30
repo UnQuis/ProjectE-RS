@@ -491,8 +491,8 @@ mod tests {
         for conversion in STONE_CONVERSIONS {
             let spent = total_value(emc::value(conversion.from), conversion.from_count)
                 .expect("a valued ingredient");
-            let made =
-                total_value(emc::value(conversion.to), conversion.to_count).expect("a valued result");
+            let made = total_value(emc::value(conversion.to), conversion.to_count)
+                .expect("a valued result");
             assert_eq!(
                 spent, made,
                 "{} x{} -> {} x{} is not neutral",

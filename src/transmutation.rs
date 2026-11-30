@@ -95,7 +95,10 @@ fn parse_spec(
             properties: BTreeMap::new(),
         }),
         Value::Object(object) => {
-            let name = object.get("Name").and_then(Value::as_str).ok_or_else(invalid)?;
+            let name = object
+                .get("Name")
+                .and_then(Value::as_str)
+                .ok_or_else(invalid)?;
             if !valid_id(name) {
                 return Err(invalid());
             }
@@ -147,7 +150,7 @@ fn parse_file(file: &'static str, text: &str) -> Result<Vec<Rule>, Transmutation
         .ok_or_else(|| schema("transmutations must be an array"))?;
     let mut rules = Vec::with_capacity(entries.len());
     for (index, entry) in entries.iter().enumerate() {
-        let object = entry.as_object().ok_or_else(|| TransmutationError::Schema {
+        let object = entry.as_object().ok_or(TransmutationError::Schema {
             file,
             entry: index,
             message: "entry must be an object",
@@ -162,25 +165,21 @@ fn parse_file(file: &'static str, text: &str) -> Result<Vec<Rule>, Transmutation
             }
         }
         let origin = parse_spec(
-            object
-                .get("origin")
-                .ok_or_else(|| TransmutationError::Schema {
-                    file,
-                    entry: index,
-                    message: "missing origin",
-                })?,
+            object.get("origin").ok_or(TransmutationError::Schema {
+                file,
+                entry: index,
+                message: "missing origin",
+            })?,
             file,
             index,
             "origin",
         )?;
         let result = parse_spec(
-            object
-                .get("result")
-                .ok_or_else(|| TransmutationError::Schema {
-                    file,
-                    entry: index,
-                    message: "missing result",
-                })?,
+            object.get("result").ok_or(TransmutationError::Schema {
+                file,
+                entry: index,
+                message: "missing result",
+            })?,
             file,
             index,
             "result",
@@ -237,7 +236,12 @@ pub fn resolve(origin: &str, sneaking: bool) -> Option<&'static str> {
 pub fn data_pack_files() -> Vec<(String, Vec<u8>)> {
     FILES
         .iter()
-        .map(|(name, text)| (format!("pe_world_transmutations/projecte:{name}"), text.as_bytes().to_vec()))
+        .map(|(name, text)| {
+            (
+                format!("pe_world_transmutations/projecte:{name}"),
+                text.as_bytes().to_vec(),
+            )
+        })
         .collect()
 }
 
@@ -276,10 +280,7 @@ mod tests {
             Err(TransmutationError::Json { .. })
         ));
         assert_eq!(
-            parse_file(
-                "bad",
-                r#"{"comment":"no attribution","transmutations":[]}"#
-            ),
+            parse_file("bad", r#"{"comment":"no attribution","transmutations":[]}"#),
             Err(TransmutationError::Schema {
                 file: "bad",
                 entry: 0,
@@ -328,7 +329,11 @@ mod tests {
         for rule in all {
             assert!(valid_id(&rule.origin.name), "{:?}", rule.origin);
             assert!(valid_id(&rule.result.name), "{:?}", rule.result);
-            assert!(origins.insert(&rule.origin.name), "duplicate {:?}", rule.origin);
+            assert!(
+                origins.insert(&rule.origin.name),
+                "duplicate {:?}",
+                rule.origin
+            );
             if let Some(alt) = &rule.alt_result {
                 assert!(valid_id(&alt.name), "{alt:?}");
             }
@@ -337,13 +342,31 @@ mod tests {
 
     #[test]
     fn reference_pairs_resolve_in_both_directions() {
-        assert_eq!(resolve("minecraft:stone", false), Some("minecraft:cobblestone"));
-        assert_eq!(resolve("minecraft:stone", true), Some("minecraft:grass_block"));
-        assert_eq!(resolve("minecraft:cobblestone", false), Some("minecraft:stone"));
-        assert_eq!(resolve("minecraft:gravel", false), Some("minecraft:sandstone"));
+        assert_eq!(
+            resolve("minecraft:stone", false),
+            Some("minecraft:cobblestone")
+        );
+        assert_eq!(
+            resolve("minecraft:stone", true),
+            Some("minecraft:grass_block")
+        );
+        assert_eq!(
+            resolve("minecraft:cobblestone", false),
+            Some("minecraft:stone")
+        );
+        assert_eq!(
+            resolve("minecraft:gravel", false),
+            Some("minecraft:sandstone")
+        );
         assert_eq!(resolve("minecraft:water", false), Some("minecraft:ice"));
-        assert_eq!(resolve("minecraft:oak_log", false), Some("minecraft:birch_log"));
-        assert_eq!(resolve("minecraft:oak_log", true), Some("minecraft:cherry_log"));
+        assert_eq!(
+            resolve("minecraft:oak_log", false),
+            Some("minecraft:birch_log")
+        );
+        assert_eq!(
+            resolve("minecraft:oak_log", true),
+            Some("minecraft:cherry_log")
+        );
         assert_eq!(
             resolve("minecraft:white_concrete", false),
             Some("minecraft:orange_concrete")
@@ -369,12 +392,15 @@ mod tests {
         let mut keys = std::collections::BTreeSet::new();
         for (index, (key, bytes)) in files.iter().enumerate() {
             assert!(keys.insert(key), "duplicate key {key}");
-            assert_eq!(key, &format!("pe_world_transmutations/projecte:{}", FILES[index].0));
+            assert_eq!(
+                key,
+                &format!("pe_world_transmutations/projecte:{}", FILES[index].0)
+            );
             let text = std::str::from_utf8(bytes).unwrap();
             assert_eq!(text, FILES[index].1);
             let value: Value = serde_json::from_str(text).unwrap();
             assert!(value["comment"].as_str().unwrap().contains(ATTRIBUTION));
-            assert!(value["transmutations"].as_array().unwrap().len() > 0);
+            assert!(!value["transmutations"].as_array().unwrap().is_empty());
         }
     }
 }

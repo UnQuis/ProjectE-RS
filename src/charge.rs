@@ -71,27 +71,90 @@ pub(crate) struct ChargeSpec {
 }
 
 pub(crate) const CHARGEABLE: &[ChargeSpec] = &[
-    ChargeSpec { id: "projecte:dm_pick", maximum: 2 },
-    ChargeSpec { id: "projecte:dm_axe", maximum: 2 },
-    ChargeSpec { id: "projecte:dm_shovel", maximum: 2 },
-    ChargeSpec { id: "projecte:dm_sword", maximum: 2 },
-    ChargeSpec { id: "projecte:dm_hoe", maximum: 2 },
-    ChargeSpec { id: "projecte:dm_shears", maximum: 2 },
-    ChargeSpec { id: "projecte:dm_hammer", maximum: 2 },
-    ChargeSpec { id: "projecte:dark_matter_trident", maximum: 2 },
-    ChargeSpec { id: "projecte:rm_pick", maximum: 3 },
-    ChargeSpec { id: "projecte:rm_axe", maximum: 3 },
-    ChargeSpec { id: "projecte:rm_shovel", maximum: 3 },
-    ChargeSpec { id: "projecte:rm_sword", maximum: 3 },
-    ChargeSpec { id: "projecte:rm_hoe", maximum: 3 },
-    ChargeSpec { id: "projecte:rm_shears", maximum: 3 },
-    ChargeSpec { id: "projecte:rm_hammer", maximum: 3 },
-    ChargeSpec { id: "projecte:red_matter_trident", maximum: 3 },
-    ChargeSpec { id: "projecte:rm_katar", maximum: 4 },
-    ChargeSpec { id: "projecte:rm_morning_star", maximum: 4 },
-    ChargeSpec { id: "projecte:destruction_catalyst", maximum: 3 },
-    ChargeSpec { id: "projecte:hyperkinetic_lens", maximum: 3 },
-    ChargeSpec { id: "projecte:mercurial_eye", maximum: 4 },
+    ChargeSpec {
+        id: "projecte:dm_pick",
+        maximum: 2,
+    },
+    ChargeSpec {
+        id: "projecte:dm_axe",
+        maximum: 2,
+    },
+    ChargeSpec {
+        id: "projecte:dm_shovel",
+        maximum: 2,
+    },
+    ChargeSpec {
+        id: "projecte:dm_sword",
+        maximum: 2,
+    },
+    ChargeSpec {
+        id: "projecte:dm_hoe",
+        maximum: 2,
+    },
+    ChargeSpec {
+        id: "projecte:dm_shears",
+        maximum: 2,
+    },
+    ChargeSpec {
+        id: "projecte:dm_hammer",
+        maximum: 2,
+    },
+    ChargeSpec {
+        id: "projecte:dark_matter_trident",
+        maximum: 2,
+    },
+    ChargeSpec {
+        id: "projecte:rm_pick",
+        maximum: 3,
+    },
+    ChargeSpec {
+        id: "projecte:rm_axe",
+        maximum: 3,
+    },
+    ChargeSpec {
+        id: "projecte:rm_shovel",
+        maximum: 3,
+    },
+    ChargeSpec {
+        id: "projecte:rm_sword",
+        maximum: 3,
+    },
+    ChargeSpec {
+        id: "projecte:rm_hoe",
+        maximum: 3,
+    },
+    ChargeSpec {
+        id: "projecte:rm_shears",
+        maximum: 3,
+    },
+    ChargeSpec {
+        id: "projecte:rm_hammer",
+        maximum: 3,
+    },
+    ChargeSpec {
+        id: "projecte:red_matter_trident",
+        maximum: 3,
+    },
+    ChargeSpec {
+        id: "projecte:rm_katar",
+        maximum: 4,
+    },
+    ChargeSpec {
+        id: "projecte:rm_morning_star",
+        maximum: 4,
+    },
+    ChargeSpec {
+        id: "projecte:destruction_catalyst",
+        maximum: 3,
+    },
+    ChargeSpec {
+        id: "projecte:hyperkinetic_lens",
+        maximum: 3,
+    },
+    ChargeSpec {
+        id: "projecte:mercurial_eye",
+        maximum: 4,
+    },
 ];
 
 pub(crate) fn maximum_charge(id: &str) -> Option<i32> {
@@ -135,7 +198,11 @@ pub(crate) enum ChargeError {
 ///
 /// `None` means the reference's `changeCharge` returned false — the item was
 /// already at the bound, so no sound should play and no component is written.
-pub(crate) fn plan_change_charge(current: i32, maximum: i32, sneak: bool) -> Result<i32, ChargeError> {
+pub(crate) fn plan_change_charge(
+    current: i32,
+    maximum: i32,
+    sneak: bool,
+) -> Result<i32, ChargeError> {
     let current = current.clamp(0, maximum.max(0));
     if sneak {
         if current == 0 {
@@ -247,9 +314,21 @@ mod tests {
     fn charge_is_a_free_bounded_step() {
         assert_eq!(plan_change_charge(0, 2, false), Ok(1));
         assert_eq!(plan_change_charge(1, 2, false), Ok(2));
-        assert_eq!(plan_change_charge(2, 2, false), Err(ChargeError::AlreadyAtBound { requested: 1, bound: 2 }));
+        assert_eq!(
+            plan_change_charge(2, 2, false),
+            Err(ChargeError::AlreadyAtBound {
+                requested: 1,
+                bound: 2
+            })
+        );
         assert_eq!(plan_change_charge(2, 2, true), Ok(1));
-        assert_eq!(plan_change_charge(0, 2, true), Err(ChargeError::AlreadyAtBound { requested: -1, bound: 0 }));
+        assert_eq!(
+            plan_change_charge(0, 2, true),
+            Err(ChargeError::AlreadyAtBound {
+                requested: -1,
+                bound: 0
+            })
+        );
     }
 
     #[test]
